@@ -4,6 +4,11 @@ on:
   schedule:
     # Runs daily at 06:00 BRT (09:00 UTC)
     - cron: "0 9 * * *"
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/sync-profile.yml"
   workflow_dispatch:
 
 permissions:
