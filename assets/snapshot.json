@@ -1,5 +1,5 @@
 {
-  "public_repos": 8,
+  "public_repos": 9,
   "total_stars": 0,
   "pinned": [
     {
@@ -84,19 +84,19 @@
   "stack": [
     [
       "HTML/CSS",
-      55
+      53
     ],
     [
       "JavaScript",
-      17
+      22
     ],
     [
       "Java",
-      14
+      12
     ],
     [
       "Swift",
-      13
+      12
     ],
     [
       "Shell",

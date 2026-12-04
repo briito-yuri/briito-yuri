@@ -74,6 +74,12 @@ KNOWN_FALLBACK_DESCS = {
         "de": "Zentrale Lernplattform für Deutsch (V10 mit HD-Audio & Übungen) und Britisches Englisch (Vor-A1–C2).",
         "fr": "Hub d'étude unifié pour l'allemand (V10 avec audio HD et exercices) et l'anglais britannique (Pré-A1 à C2).",
     },
+    "dashboardrms-js": {
+        "en": "Static primary-healthcare funding dashboard for all 102 Alagoas municipalities (31 periods) with Excel & A4 PDF export.",
+        "pt": "Dashboard estático de financiamento da Atenção Primária (102 municípios de Alagoas, 31 competências) com Excel e PDF A4.",
+        "de": "Statisches Gesundheitsfinanzierungs-Dashboard für alle 102 Gemeinden in Alagoas (31 Zeiträume) mit Excel- & A4-PDF-Export.",
+        "fr": "Tableau de bord statique de financement de la santé primaire (102 communes d'Alagoas, 31 périodes) avec export Excel et PDF A4.",
+    },
 }
 
 LOCALE = {
@@ -112,7 +118,7 @@ LOCALE = {
             ("  );", "gold", "400"),
             ("  List<String> featuredProjects() {", "gold", "700"),
             ('    return List.of("psc-port-yard",', "olive", "400"),
-            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String philosophy() {", "gold", "700"),
             ('    return "Real-world rules in clear systems.";', "cream", "400"),
@@ -180,7 +186,7 @@ LOCALE = {
             ("  );", "gold", "400"),
             ("  List<String> projetosDestaque() {", "gold", "700"),
             ('    return List.of("psc-port-yard",', "olive", "400"),
-            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String filosofia() {", "gold", "700"),
             ('    return "Regras reais em sistemas claros.";', "cream", "400"),
@@ -248,7 +254,7 @@ LOCALE = {
             ("  );", "gold", "400"),
             ("  List<String> topProjekte() {", "gold", "700"),
             ('    return List.of("psc-port-yard",', "olive", "400"),
-            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String leitsatz() {", "gold", "700"),
             ('    return "Reale Abläufe in klaren Systemen.";', "cream", "400"),
@@ -316,7 +322,7 @@ LOCALE = {
             ("  );", "gold", "400"),
             ("  List<String> projetsCles() {", "gold", "700"),
             ('    return List.of("psc-port-yard",', "olive", "400"),
-            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String approche() {", "gold", "700"),
             ('    return "Des règles réelles en systèmes clairs.";', "cream", "400"),
