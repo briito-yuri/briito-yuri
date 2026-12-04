@@ -20,10 +20,6 @@ Sistema em Java para gerenciar cargas, embarques e transbordos por API REST e te
 
 Painel nativo em Swift e SwiftUI que reúne sessões ativas de agentes, compartilhamento de arquivos, controle de áudio, agenda e clima no topo da tela.
 
-### Painel da Atenção Primária
-
-Painel em JavaScript que processa planilhas oficiais de financiamento da Atenção Primária no navegador e permite comparar indicadores por município.
-
 ## Contato
 
 [LinkedIn](https://www.linkedin.com/in/yuri-h-santos/) · [E-mail profissional](mailto:yusakibr.profissional@gmail.com)
