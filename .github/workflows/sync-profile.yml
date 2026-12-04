@@ -1,0 +1,40 @@
+name: Auto-Sync Profile (Quadros Web)
+
+on:
+  schedule:
+    # Runs daily at 06:00 BRT (09:00 UTC)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate Light/Dark SVGs and update README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: python3 scripts/sync_github_profile.py
+
+      - name: Commit and push changes if updated
+        run: |
+          if [ -n "$(git status --porcelain assets README.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets README.md
+            git commit -m "chore: auto-sync profile SVGs and pinned repos"
+            git push
+          else
+            echo "No profile changes detected."
+          fi
