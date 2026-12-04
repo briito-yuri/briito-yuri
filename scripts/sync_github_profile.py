@@ -236,6 +236,24 @@ def fetch_pinned_html_names() -> list[str]:
         return []
 
 
+def fetch_portfolio_meta(repo_name: str, token: str) -> dict:
+    """Optional .portfolio.json in a repo's root overrides summary/stack/badge cleanly without reading README.md."""
+    url = f"https://api.github.com/repos/{USERNAME}/{repo_name}/contents/.portfolio.json"
+    headers = {**api_headers(token), "Accept": "application/vnd.github.raw+json"}
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        return data if isinstance(data, dict) else {}
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            print(f"[warn] .portfolio.json check failed for {repo_name}: HTTP {exc.code}")
+        return {}
+    except Exception as exc:
+        print(f"[warn] .portfolio.json parse skipped for {repo_name}: {exc}")
+        return {}
+
+
 def normalize_description(name: str, raw_desc: str | None, langs: list[str]) -> str:
     desc = re.sub(r"\s+", " ", (raw_desc or "").strip())
     if desc:
@@ -337,7 +355,19 @@ def fetch_github_snapshot() -> dict:
         seen_names.add(r["name"])
 
     for p in pinned:
-        p["description"] = normalize_description(p["name"], p.get("description"), p.get("languages", []))
+        meta = fetch_portfolio_meta(p["name"], token)
+        custom_desc = meta.get("resumo") or meta.get("description")
+        custom_stack = meta.get("stack") or meta.get("languages")
+        custom_badge = meta.get("badge") or meta.get("tag")
+        if isinstance(custom_stack, list) and custom_stack:
+            p["languages"] = [str(s).strip() for s in custom_stack if str(s).strip()][:4]
+        if isinstance(custom_badge, str) and custom_badge.strip():
+            p["badge"] = custom_badge.strip().upper()[:10]
+        p["description"] = normalize_description(
+            p["name"],
+            custom_desc if isinstance(custom_desc, str) and custom_desc.strip() else p.get("description"),
+            p.get("languages", []),
+        )
         if not p["languages"]:
             p["languages"] = ["GitHub"]
 
