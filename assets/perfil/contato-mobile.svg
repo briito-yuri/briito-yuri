@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="89" viewBox="0 0 384 89" role="img">
+<title>Contato</title><style>
+  text { font-family: Arial, Helvetica, sans-serif; fill: #22281e; }
+  .serif { font-family: Georgia, "Times New Roman", serif; font-weight: bold; fill: #142b5b; }
+  .mono { font-family: Menlo, Consolas, monospace; }
+  .muted { fill: #52574d; }
+  .navy { fill: #142b5b; }
+  .white { fill: #fff9e7; }
+  .olive { fill: #52571b; }
+  .bold { font-weight: bold; }
+</style>
+<rect x="0" y="0" width="384" height="89" fill="#d9d6ca"/>
+<rect x="5" y="0" width="376" height="89" fill="#b8b3a3"/>
+<rect x="0" y="0" width="379" height="89" fill="#9e9b8d"/>
+<rect x="1" y="0" width="377" height="89" fill="#e4e1d6"/>
+<rect x="13" y="3" width="359" height="120" fill="#b8b3a3"/>
+<rect x="10.5" y="0.5" width="358" height="119" fill="#fff9e7" stroke="#c9bfa9"/>
+<rect x="10" y="0" width="359" height="32" fill="#142b5b"/>
+<text x="23" y="21" font-size="12" class="mono bold white" text-anchor="start">contato</text>
+<text x="27" y="64" font-size="26" class="serif" text-anchor="start">Vamos conversar?</text>
+<text x="27" y="84" font-size="14" class="muted" text-anchor="start">Projetos, back-end e novas oportunidades.</text>
+</svg>

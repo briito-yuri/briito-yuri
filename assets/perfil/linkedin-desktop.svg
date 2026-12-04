@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="53" viewBox="0 0 400 53" role="img">
+<title>LinkedIn</title><style>
+  text { font-family: Arial, Helvetica, sans-serif; fill: #22281e; }
+  .serif { font-family: Georgia, "Times New Roman", serif; font-weight: bold; fill: #142b5b; }
+  .mono { font-family: Menlo, Consolas, monospace; }
+  .muted { fill: #52574d; }
+  .navy { fill: #142b5b; }
+  .white { fill: #fff9e7; }
+  .olive { fill: #52571b; }
+  .bold { font-weight: bold; }
+</style>
+<rect x="0" y="0" width="800" height="53" fill="#d9d6ca"/>
+<rect x="5" y="0" width="792" height="53" fill="#b8b3a3"/>
+<rect x="0" y="0" width="795" height="53" fill="#9e9b8d"/>
+<rect x="1" y="0" width="793" height="53" fill="#e4e1d6"/>
+<rect x="19" y="-86" width="763" height="142" fill="#b8b3a3"/>
+<rect x="16.5" y="-88.5" width="762" height="141" fill="#fff9e7" stroke="#c9bfa9"/>
+<rect x="16" y="-89" width="763" height="32" fill="#142b5b"/>
+<text x="29" y="-68" font-size="12" class="mono bold white" text-anchor="start">contato</text>
+<rect x="35" y="7" width="359.0" height="34" fill="#9e9b8d"/>
+<rect x="33" y="5" width="359.0" height="34" fill="#142b5b"/>
+<text x="212.5" y="27" font-size="14" class="bold white" text-anchor="middle">LinkedIn ↗</text>
+<rect x="409.0" y="7" width="354.0" height="34" fill="#9e9b8d"/>
+<rect x="407.0" y="5" width="354.0" height="34" fill="#eee7d6" stroke="#9e9b8d"/>
+<text x="584.0" y="27" font-size="14" class="bold navy" text-anchor="middle">E-mail ↗</text>
+</svg>

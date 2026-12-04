@@ -1,25 +1,6 @@
-![Yuri Henrique — Desenvolvedor back-end](assets/quadros-web.png)
-
-Sou desenvolvedor back-end na **Acelera Hub** e estudante de **Sistemas de Informação no Cesmac**. Trabalho com Java, APIs REST e regras de negócio.
-
-## Da análise ao back-end
-
-Comecei no suporte de TI e passei pela análise de dados operacionais e de logística. Hoje levo essa experiência para o desenvolvimento, seja para validar um embarque inteiro antes de mover a primeira carga, seja para transformar uma planilha recorrente em uma consulta no navegador.
-
-## Tecnologias
-
-`Java` · `APIs REST` · `SQL` · `Git` · `Spring Boot` · `Docker` · `HTML` · `CSS`
-
-## Projetos em destaque
-
-### [PSC — Gestão de Pátio Portuário](https://github.com/briito-yuri/psc-port-yard)
-
-Sistema em Java para gerenciar cargas, embarques e transbordos por API REST e terminal. Valida o lote inteiro antes de registrar a primeira movimentação e mantém um histórico das operações.
-
-### [Ilha para macOS](https://github.com/briito-yuri/dynamic--island-macbook)
-
-Painel nativo em Swift e SwiftUI que reúne sessões ativas de agentes, compartilhamento de arquivos, controle de áudio, agenda e clima no topo da tela.
-
-## Contato
-
-[LinkedIn](https://www.linkedin.com/in/yuri-h-santos/) · [E-mail profissional](mailto:yusakibr.profissional@gmail.com)
+<div><picture><source media="(max-width: 900px)" srcset="assets/perfil/sobre-mobile.svg"><img src="assets/perfil/sobre-desktop.svg" width="100%" align="top" alt="Yuri Henrique. Desenvolvedor back-end na Acelera Hub e estudante de Sistemas de Informação no Cesmac. Passei por suporte de TI no SESI, análise de dados de frota na Fagundes e logística no Grupo VTF. Trabalho com Java, APIs REST, SQL, Git, HTML e CSS. Estudo Spring Boot e Docker e uso IA para apoiar a revisão de código. Formação Full Stack pela Master D. Cursos de back-end Java na Javanauta e de programação, HTML e CSS na DevMedia. Português nativo, inglês B2 e alemão pré-A1."></picture></div>
+<div><a href="https://github.com/briito-yuri/psc-port-yard"><picture><source media="(max-width: 900px)" srcset="assets/perfil/psc-mobile.svg"><img src="assets/perfil/psc-desktop.svg" width="100%" align="top" alt="PSC — Gestão de Pátio Portuário. Sistema Java com API REST e terminal. Valida lotes de carga antes do embarque. Ver repositório."></picture></a></div>
+<div><a href="https://github.com/briito-yuri/dynamic--island-macbook"><picture><source media="(max-width: 900px)" srcset="assets/perfil/ilha-mobile.svg"><img src="assets/perfil/ilha-desktop.svg" width="100%" align="top" alt="Ilha para macOS. Painel em Swift que reúne sessões de agentes, arquivos, áudio, agenda e clima. Ver repositório."></picture></a></div>
+<div><picture><source media="(max-width: 900px)" srcset="assets/perfil/contato-mobile.svg"><img src="assets/perfil/contato-desktop.svg" width="100%" align="top" alt="Contato para projetos, back-end e novas oportunidades."></picture></div>
+<div><a href="https://www.linkedin.com/in/yuri-h-santos/"><picture><source media="(max-width: 900px)" srcset="assets/perfil/linkedin-mobile.svg"><img src="assets/perfil/linkedin-desktop.svg" width="50%" align="top" alt="LinkedIn de Yuri Henrique"></picture></a><a href="mailto:yusakibr.profissional@gmail.com"><picture><source media="(max-width: 900px)" srcset="assets/perfil/email-mobile.svg"><img src="assets/perfil/email-desktop.svg" width="50%" align="top" alt="Enviar e-mail profissional a Yuri Henrique"></picture></a></div>
+<div><picture><source media="(max-width: 900px)" srcset="assets/perfil/rodape-mobile.svg"><img src="assets/perfil/rodape-desktop.svg" width="100%" align="top" alt=""></picture></div>
