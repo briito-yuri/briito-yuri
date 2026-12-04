@@ -7,14 +7,26 @@
       "description": "Full-stack HR & Payroll Management System built with pure Java (HttpServer + TreeMap in-memory CRUD) and a custom Engineering Blueprint (\"Planta Técnica\") UI in HTML5, CSS3, and Vanilla JS.",
       "url": "https://github.com/briito-yuri/RhSystemCollegeProject",
       "languages": [
-        "HTML",
         "Java",
-        "JavaScript",
-        "CSS"
+        "HttpServer",
+        "HTML/CSS",
+        "JavaScript"
       ],
       "stars": 0,
-      "badge": "PINNED",
-      "meta": {}
+      "badge": "JAVA",
+      "meta": {
+        "resumo": "Sistema de RH e folha de pagamento em Java puro (HttpServer + TreeMap) com interface em HTML, CSS e JS.",
+        "resumo_en": "HR & payroll system built in pure Java (HttpServer + TreeMap) with a vanilla HTML, CSS, and JS interface.",
+        "resumo_de": "HR- & Gehaltsabrechnungssystem in reinem Java (HttpServer + TreeMap) mit HTML-, CSS- und JS-Oberfläche.",
+        "resumo_fr": "Système RH et paie en Java pur (HttpServer + TreeMap) avec interface en HTML, CSS et JavaScript.",
+        "stack": [
+          "Java",
+          "HttpServer",
+          "HTML/CSS",
+          "JavaScript"
+        ],
+        "badge": "JAVA"
+      }
     },
     {
       "name": "dynamic--island-macbook",
@@ -22,11 +34,25 @@
       "url": "https://github.com/briito-yuri/dynamic--island-macbook",
       "languages": [
         "Swift",
-        "Shell"
+        "SwiftUI",
+        "AppKit",
+        "Core Audio"
       ],
       "stars": 0,
-      "badge": "PINNED",
-      "meta": {}
+      "badge": "MACOS",
+      "meta": {
+        "resumo": "Painel nativo no topo do macOS para sessões do Codex e Antigravity, arquivos do Finder, áudio e agenda.",
+        "resumo_en": "Native macOS panel tracking active Codex & Antigravity sessions, Finder drops, audio, and calendar.",
+        "resumo_de": "Natives macOS-Panel für aktive Codex- & Antigravity-Sitzungen, Finder-Dateien, Audio und Kalender.",
+        "resumo_fr": "Panneau natif macOS suivant les sessions Codex & Antigravity, fichiers Finder, audio et calendrier.",
+        "stack": [
+          "Swift",
+          "SwiftUI",
+          "AppKit",
+          "Core Audio"
+        ],
+        "badge": "MACOS"
+      }
     },
     {
       "name": "psc-port-yard",
@@ -34,13 +60,25 @@
       "url": "https://github.com/briito-yuri/psc-port-yard",
       "languages": [
         "Java",
-        "JavaScript",
-        "CSS",
-        "HTML"
+        "REST API",
+        "OOXML",
+        "AES-GCM"
       ],
       "stars": 0,
-      "badge": "PINNED",
-      "meta": {}
+      "badge": "BACK-END",
+      "meta": {
+        "resumo": "Sistema em Java puro para gestão de pátio portuário, API REST nativa, planilhas OOXML e AES-GCM.",
+        "resumo_en": "Pure Java port-yard management system with native REST API, OOXML spreadsheets, and AES-GCM persistence.",
+        "resumo_de": "Reines Java-System zur Hafenterminal-Verwaltung mit nativer REST-API, OOXML-Export und AES-GCM.",
+        "resumo_fr": "Système en Java pur pour la gestion de terminal portuaire avec API REST native, OOXML et AES-GCM.",
+        "stack": [
+          "Java",
+          "REST API",
+          "OOXML",
+          "AES-GCM"
+        ],
+        "badge": "BACK-END"
+      }
     }
   ],
   "stack": [

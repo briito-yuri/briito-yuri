@@ -5,10 +5,10 @@
 <rect x="0" y="0" width="436" height="132" rx="4" fill="#fff9e7" stroke="#142b5b" stroke-width="1.2"/>
 <text x="16" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#142b5b">▸ dynamic--island-macbook</text>
 <rect x="356" y="11" width="66" height="19" rx="2" fill="#dce4ab" stroke="#626521" stroke-width="1"/>
-<text x="389.0" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#626521">PINNED</text>
+<text x="389.0" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#626521">MACOS</text>
 <text x="16" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#22281e">Natives macOS-Panel für aktive Codex- &amp;</text>
 <text x="16" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#22281e">Antigravity-Sitzungen, Finder-Dateien, Audio und Kalender.</text>
 <line x1="16" y1="102" x2="420" y2="102" stroke="#d5cebe" stroke-width="1"/>
-<text x="16" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#626521">Swift · Shell</text>
+<text x="16" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#626521">Swift · SwiftUI · AppKit · Core Aud…</text>
 <text x="420" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#142b5b">Code ansehen ↗</text>
 </svg>
