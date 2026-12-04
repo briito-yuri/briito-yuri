@@ -34,11 +34,11 @@ jobs:
 
       - name: Commit and push changes if updated
         run: |
-          if [ -n "$(git status --porcelain assets README.md)" ]; then
+          if [ -n "$(git status --porcelain assets README*.md)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add assets README.md
-            git commit -m "chore: auto-sync profile SVGs and pinned repos"
+            git add assets README*.md
+            git commit -m "chore: auto-sync multilingual profile SVGs (EN/PT/DE/FR)"
             git push
           else
             echo "No profile changes detected."

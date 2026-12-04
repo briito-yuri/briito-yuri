@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """
-Auto-Sync GitHub Profile Generator — Modelo 2 Oficial (V9.25 · Quadros Web)
-Fetches pinned repositories, language stack distribution, and public stats from
-the GitHub API (GraphQL + REST using standard GITHUB_TOKEN), renders pure-vector
-Light & Dark SVGs matching the Quadros Web + Sinete Caligráfico YH identity,
-and updates README.md with clickable <picture> light/dark blocks.
+Auto-Sync Multilingual GitHub Profile Generator — Modelo 2 Oficial (V9.26 · Quadros Web)
+Generates Light & Dark pure-vector SVGs + clickable <picture> READMEs in 4 languages:
+  - README.md     (English — Official Default)
+  - README.pt.md  (Português)
+  - README.de.md  (Deutsch)
+  - README.fr.md  (Français)
+
+Uses GitHub GraphQL + REST via standard GITHUB_TOKEN (zero hardcoded secrets),
+reads optional .portfolio.json from each pinned repo, and caches assets/snapshot.json
+for resilient offline/local previews.
 """
 
 from __future__ import annotations
@@ -22,26 +27,332 @@ from xml.sax.saxutils import escape
 USERNAME = os.environ.get("GITHUB_USERNAME", "briito-yuri")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = REPO_ROOT / "assets"
-README_PATH = REPO_ROOT / "README.md"
 SINETE_PATH_FILE = ASSETS_DIR / "sinete-path.txt"
+SNAPSHOT_FILE = ASSETS_DIR / "snapshot.json"
 
-PORTFOLIO_URL = "https://briito-yuri.github.io/brito-yuri/"
+PORTFOLIO_BASE = "https://briito-yuri.github.io/brito-yuri/"
 LINKEDIN_URL = "https://www.linkedin.com/in/yuri-h-santos/"
 EMAIL_URL = "mailto:yusakibr.profissional@gmail.com"
 
-# Clean Portuguese fallbacks ONLY when a pinned repo has no description on GitHub
-KNOWN_FALLBACK_DESCS = {
-    "psc-port-yard": "Sistema em Java puro para gestão de pátio portuário, API REST nativa, OOXML e AES-GCM.",
-    "dynamic--island-macbook": "Ilha nativa para macOS acompanhando sessões do Codex e Antigravity, Finder, áudio e agenda.",
-    "brito-yuri": "Portfólio pessoal Quadros Web em HTML, CSS e JavaScript puro com suporte a PT, EN e DE.",
-    "rhsystemcollegeproject": "Sistema de RH e folha de pagamento em Java puro (HttpServer) com interface web em HTML, CSS e JS.",
-    "taskbarled": "Utilitário leve de monitoramento visual de sistema na barra de tarefas.",
+LANG_ORDER = ["en", "pt", "de", "fr"]
+README_FILES = {
+    "en": "README.md",
+    "pt": "README.pt.md",
+    "de": "README.de.md",
+    "fr": "README.fr.md",
 }
 
-# Theme palettes matching V9.25 (Quadros Web Light & GitHub Dark)
+# Clean per-language fallbacks when a pinned repo has no .portfolio.json / description
+KNOWN_FALLBACK_DESCS = {
+    "psc-port-yard": {
+        "en": "Pure Java port-yard management system with native REST API, OOXML reports, and AES-GCM persistence.",
+        "pt": "Sistema em Java puro para gestão de pátio portuário, API REST nativa, OOXML e AES-GCM.",
+        "de": "Reines Java-System zur Hafenterminal-Verwaltung mit nativer REST-API, OOXML und AES-GCM.",
+        "fr": "Système en Java pur pour la gestion de terminal portuaire avec API REST native, OOXML et AES-GCM.",
+    },
+    "dynamic--island-macbook": {
+        "en": "Native macOS panel tracking active Codex & Antigravity sessions, Finder drops, audio, and calendar.",
+        "pt": "Ilha nativa para macOS acompanhando sessões do Codex e Antigravity, Finder, áudio e agenda.",
+        "de": "Natives macOS-Panel für aktive Codex- & Antigravity-Sitzungen, Finder-Dateien, Audio und Kalender.",
+        "fr": "Panneau natif macOS suivant les sessions Codex & Antigravity, fichiers Finder, audio et calendrier.",
+    },
+    "rhsystemcollegeproject": {
+        "en": "Full-stack HR & payroll management system in pure Java (HttpServer) with a blueprint HTML/CSS/JS UI.",
+        "pt": "Sistema de RH e folha de pagamento em Java puro (HttpServer) com interface em HTML, CSS e JS.",
+        "de": "Full-Stack-HR- & Gehaltsabrechnungssystem in reinem Java (HttpServer) mit HTML/CSS/JS-Oberfläche.",
+        "fr": "Système RH et paie en Java pur (HttpServer) avec interface web en HTML, CSS et JavaScript.",
+    },
+    "brito-yuri": {
+        "en": "Personal portfolio in vanilla HTML, CSS, and JS with 60fps animations and PT/EN/DE support.",
+        "pt": "Portfólio pessoal Quadros Web em HTML, CSS e JS puro com animações 60fps e suporte a PT, EN e DE.",
+        "de": "Persönliches Portfolio in reinem HTML, CSS und JS mit 60fps-Animationen in PT, EN und DE.",
+        "fr": "Portfolio personnel en HTML, CSS et JS pur avec animations 60fps en PT, EN et DE.",
+    },
+    "languagestudy": {
+        "en": "Unified study hub for German (V10 with HD audio & exercises) and British English from Pre-A1 to C2.",
+        "pt": "Central de estudo de Alemão (V10 com áudios HD e exercícios) e Inglês Britânico do Pré-A1 ao C2.",
+        "de": "Zentrale Lernplattform für Deutsch (V10 mit HD-Audio & Übungen) und Britisches Englisch (Vor-A1–C2).",
+        "fr": "Hub d'étude unifié pour l'allemand (V10 avec audio HD et exercices) et l'anglais britannique (Pré-A1 à C2).",
+    },
+}
+
+LOCALE = {
+    "en": {
+        "nav_pill": "EN · English",
+        "nav_active": "EN · Active",
+        "portfolio_url": f"{PORTFOLIO_BASE}?lang=en",
+        "role": "Back-end Developer",
+        "subrole": "@ Acelera Hub · Java & SQL",
+        "bio": [
+            "Information Systems undergraduate (Cesmac).",
+            "Combining real-world operations & logistics",
+            "experience with clean, predictable back-end",
+            "engineering in Java and SQL.",
+        ],
+        "highlights_title": "QUICK HIGHLIGHTS",
+        "facts": [
+            ("Location", "Maceió, BR · Remote", True),
+            ("Degree", "Information Systems · Cesmac", False),
+            ("Languages", "PT Native · EN B2 · DE Pre-A1", False),
+            ("Focus", "Java · REST APIs · SQL · Git", False),
+        ],
+        "code_file": "YuriProfile.java",
+        "code_lines": [
+            ("package dev.yuri.portfolio;", "dim", "400"),
+            ("public final class YuriProfile {", "gold", "700"),
+            ('  String name   = "Yuri Henrique";', "cream", "400"),
+            ('  String role   = "Back-end Developer @ Acelera Hub";', "cream", "400"),
+            ('  String degree = "Information Systems · Cesmac";', "cream", "400"),
+            ('  List<String> core     = List.of("Java", "REST", "SQL", "Git");', "blue", "400"),
+            ('  List<String> web      = List.of("HTML", "CSS", "JavaScript");', "blue", "400"),
+            ('  List<String> studying = List.of("Spring Boot", "Docker");', "blue", "400"),
+            ('  List<String> aiTools  = List.of("Claude", "Codex", "Antigravity");', "olive", "400"),
+            ("  Map<String, String> languages = Map.of(", "gold", "400"),
+            ('    "PT", "Native", "EN", "B2", "DE", "Pre-A1"', "cream", "400"),
+            ("  );", "gold", "400"),
+            ("  List<String> featuredProjects() {", "gold", "700"),
+            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ("  }", "gold", "700"),
+            ("  String philosophy() {", "gold", "700"),
+            ('    return "Real-world rules in clear systems.";', "cream", "400"),
+            ("  }", "gold", "700"),
+            ("}", "gold", "700"),
+        ],
+        "btn_portfolio": "Quadros Web Portfolio ↗",
+        "btn_linkedin": "LinkedIn ↗",
+        "btn_email": "Work Email ↗",
+        "bento_left": "Pinned Repositories",
+        "bento_right": "Metrics & Ecosystem",
+        "view_code": "view code ↗",
+        "stats_rows": lambda n: [
+            ("Public repositories", f"{n:02d} published"),
+            ("Core focus", "Java Back-end & SQL"),
+            ("Education", "Information Systems · Cesmac"),
+            ("Background", "IT + Ops + Back-end"),
+        ],
+        "stack_title": "Stack & Study Distribution",
+        "sync_note": lambda dt: f"↻ Updated via GitHub Actions ({dt})",
+        "ia_title": "AI Agent Workflow",
+        "ia_l1": "Claude · Codex · Antigravity — front-end support, FigCraft",
+        "ia_l2": "design prototyping, 60fps animations, and code review.",
+        "ia_foot": "Spring Boot & Docker: continuous study track",
+        "traj_line": "CAREER:  Acelera Hub (Back-end · Current)  →  Grupo VTF (Logistics)  →  Fagundes (Fast2mine · 3y 5m)  →  SESI (IT)",
+        "lang_line": "LANGUAGES:  BR Portuguese (Native)   ·   UK English (B2 / learning)   ·   DE German (Pre-A1 / learning)",
+        "footer_title": "Yuri Henrique · Quadros Web Portfolio (PT / EN / DE)",
+        "footer_badge_light": "PORTFOLIO · QUADROS WEB",
+        "footer_badge_dark": "DARK SEAL · QUADROS WEB",
+        "fallback_lang": lambda ls: f"Public repository built with {' · '.join(ls[:2])} on GitHub.",
+        "fallback_empty": "Public project available in this GitHub repository.",
+    },
+    "pt": {
+        "nav_pill": "PT · Português",
+        "nav_active": "PT · Ativo",
+        "portfolio_url": PORTFOLIO_BASE,
+        "role": "Desenvolvedor Back-end",
+        "subrole": "@ Acelera Hub · Java & SQL",
+        "bio": [
+            "Estudante de Sistemas de Informação (Cesmac).",
+            "Uno vivência real em análise operacional e logística",
+            "com engenharia back-end limpa, previsível e",
+            "confiável em Java e SQL.",
+        ],
+        "highlights_title": "DESTAQUES RÁPIDOS",
+        "facts": [
+            ("Local", "Maceió/AL · Remoto", True),
+            ("Formação", "Sistemas de Informação · Cesmac", False),
+            ("Idiomas", "PT Nativo · EN B2 · DE Pré-A1", False),
+            ("Foco", "Java · APIs REST · SQL · Git", False),
+        ],
+        "code_file": "PerfilYuri.java",
+        "code_lines": [
+            ("package dev.yuri.portfolio;", "dim", "400"),
+            ("public final class PerfilYuri {", "gold", "700"),
+            ('  String nome     = "Yuri Henrique";', "cream", "400"),
+            ('  String cargo    = "Desenvolvedor Back-end @ Acelera Hub";', "cream", "400"),
+            ('  String formacao = "Sistemas de Informação · Cesmac";', "cream", "400"),
+            ('  List<String> core     = List.of("Java", "REST", "SQL", "Git");', "blue", "400"),
+            ('  List<String> web      = List.of("HTML", "CSS", "JavaScript");', "blue", "400"),
+            ('  List<String> emEstudo = List.of("Spring Boot", "Docker");', "blue", "400"),
+            ('  List<String> fluxoIA  = List.of("Claude", "Codex", "Antigravity");', "olive", "400"),
+            ("  Map<String, String> idiomas = Map.of(", "gold", "400"),
+            ('    "PT", "Nativo", "EN", "B2", "DE", "Pré-A1"', "cream", "400"),
+            ("  );", "gold", "400"),
+            ("  List<String> projetosDestaque() {", "gold", "700"),
+            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ("  }", "gold", "700"),
+            ("  String filosofia() {", "gold", "700"),
+            ('    return "Regras reais em sistemas claros.";', "cream", "400"),
+            ("  }", "gold", "700"),
+            ("}", "gold", "700"),
+        ],
+        "btn_portfolio": "Portfólio Quadros Web ↗",
+        "btn_linkedin": "LinkedIn ↗",
+        "btn_email": "E-mail profissional ↗",
+        "bento_left": "Repositórios & Projetos Pinados",
+        "bento_right": "Métricas & Ecossistema",
+        "view_code": "ver código ↗",
+        "stats_rows": lambda n: [
+            ("Repositórios públicos", f"{n:02d} publicados"),
+            ("Foco principal", "Java Back-end & SQL"),
+            ("Formação", "Sistemas de Informação · Cesmac"),
+            ("Experiência", "TI + Ops + Back-end"),
+        ],
+        "stack_title": "Distribuição de Stack & Estudo",
+        "sync_note": lambda dt: f"↻ Atualizado via GitHub Actions ({dt})",
+        "ia_title": "Fluxo com Agentes de IA",
+        "ia_l1": "Claude · Codex · Antigravity — apoio em front-end, design no",
+        "ia_l2": "FigCraft, animações 60fps e revisão de código.",
+        "ia_foot": "Spring Boot & Docker: em trilha contínua",
+        "traj_line": "TRAJETÓRIA:  Acelera Hub (Back-end · Atual)  →  Grupo VTF (Logística)  →  Fagundes (Fast2mine · 3a 5m)  →  SESI (TI)",
+        "lang_line": "IDIOMAS:  BR Português (Nativo)   ·   UK Inglês (B2 / aprendendo)   ·   DE Alemão (Pré-A1 / aprendendo)",
+        "footer_title": "Yuri Henrique · Portfólio Quadros Web (PT / EN / DE)",
+        "footer_badge_light": "PORTFÓLIO · QUADROS WEB",
+        "footer_badge_dark": "SINETE ESCURO · DARK",
+        "fallback_lang": lambda ls: f"Repositório público desenvolvido em {' · '.join(ls[:2])} no GitHub.",
+        "fallback_empty": "Projeto público disponível neste repositório no GitHub.",
+    },
+    "de": {
+        "nav_pill": "DE · Deutsch",
+        "nav_active": "DE · Aktiv",
+        "portfolio_url": f"{PORTFOLIO_BASE}?lang=de",
+        "role": "Back-end-Entwickler",
+        "subrole": "@ Acelera Hub · Java & SQL",
+        "bio": [
+            "Student der Informationssysteme (Cesmac).",
+            "Ich verbinde operative Praxis aus Datenanalyse und",
+            "Logistik mit klarer, zuverlässiger Back-end-",
+            "Entwicklung in Java und SQL.",
+        ],
+        "highlights_title": "KURZPROFIL",
+        "facts": [
+            ("Standort", "Maceió, BR · Remote", True),
+            ("Studium", "Informationssysteme · Cesmac", False),
+            ("Sprachen", "PT Mutter. · EN B2 · DE Vor-A1", False),
+            ("Fokus", "Java · REST-APIs · SQL · Git", False),
+        ],
+        "code_file": "YuriProfil.java",
+        "code_lines": [
+            ("package dev.yuri.portfolio;", "dim", "400"),
+            ("public final class YuriProfil {", "gold", "700"),
+            ('  String name    = "Yuri Henrique";', "cream", "400"),
+            ('  String rolle   = "Back-end-Entwickler @ Acelera Hub";', "cream", "400"),
+            ('  String studium = "Informationssysteme · Cesmac";', "cream", "400"),
+            ('  List<String> kern     = List.of("Java", "REST", "SQL", "Git");', "blue", "400"),
+            ('  List<String> web      = List.of("HTML", "CSS", "JavaScript");', "blue", "400"),
+            ('  List<String> lernpfad = List.of("Spring Boot", "Docker");', "blue", "400"),
+            ('  List<String> kiTools  = List.of("Claude", "Codex", "Antigravity");', "olive", "400"),
+            ("  Map<String, String> sprachen = Map.of(", "gold", "400"),
+            ('    "PT", "Muttersprache", "EN", "B2", "DE", "Vor-A1"', "cream", "400"),
+            ("  );", "gold", "400"),
+            ("  List<String> topProjekte() {", "gold", "700"),
+            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ("  }", "gold", "700"),
+            ("  String leitsatz() {", "gold", "700"),
+            ('    return "Reale Abläufe in klaren Systemen.";', "cream", "400"),
+            ("  }", "gold", "700"),
+            ("}", "gold", "700"),
+        ],
+        "btn_portfolio": "Portfolio Quadros Web ↗",
+        "btn_linkedin": "LinkedIn ↗",
+        "btn_email": "E-Mail senden ↗",
+        "bento_left": "Angepinnte Repositories",
+        "bento_right": "Metriken & Ökosystem",
+        "view_code": "Code ansehen ↗",
+        "stats_rows": lambda n: [
+            ("Öffentliche Repos", f"{n:02d} veröffentlicht"),
+            ("Hauptfokus", "Java Back-end & SQL"),
+            ("Studium", "Informationssysteme · Cesmac"),
+            ("Erfahrung", "IT + Ops + Back-end"),
+        ],
+        "stack_title": "Stack-Verteilung & Studium",
+        "sync_note": lambda dt: f"↻ Synchronisiert per GitHub Actions ({dt})",
+        "ia_title": "KI-Agenten-Workflow",
+        "ia_l1": "Claude · Codex · Antigravity — Hilfe bei Front-end, FigCraft-",
+        "ia_l2": "Design, 60fps-Animationen und Code-Reviews.",
+        "ia_foot": "Spring Boot & Docker: laufender Lernpfad",
+        "traj_line": "WERDEGANG:  Acelera Hub (Back-end · Aktuell)  →  Grupo VTF (Logistik)  →  Fagundes (Fast2mine · 3J 5M)  →  SESI (IT)",
+        "lang_line": "SPRACHEN:  BR Portugiesisch (Muttersprache)   ·   UK Englisch (B2 / Ausbau)   ·   DE Deutsch (Vor-A1 / lernend)",
+        "footer_title": "Yuri Henrique · Portfolio Quadros Web (PT / EN / DE)",
+        "footer_badge_light": "PORTFOLIO · QUADROS WEB",
+        "footer_badge_dark": "DUNKLES SIEGEL · DARK",
+        "fallback_lang": lambda ls: f"Öffentliches Repository entwickelt mit {' · '.join(ls[:2])}.",
+        "fallback_empty": "Öffentliches Projekt in diesem GitHub-Repository.",
+    },
+    "fr": {
+        "nav_pill": "FR · Français",
+        "nav_active": "FR · Actif",
+        "portfolio_url": f"{PORTFOLIO_BASE}?lang=en",
+        "role": "Développeur Back-end",
+        "subrole": "@ Acelera Hub · Java & SQL",
+        "bio": [
+            "Étudiant en Systèmes d'Information (Cesmac).",
+            "J'allie mon expérience terrain en analyse",
+            "opérationnelle et logistique au développement",
+            "back-end clair et fiable en Java et SQL.",
+        ],
+        "highlights_title": "EN BREF",
+        "facts": [
+            ("Lieu", "Maceió, BR · À distance", True),
+            ("Diplôme", "Systèmes d'Information · Cesmac", False),
+            ("Langues", "PT Natif · EN B2 · DE Pré-A1", False),
+            ("Focus", "Java · APIs REST · SQL · Git", False),
+        ],
+        "code_file": "ProfilYuri.java",
+        "code_lines": [
+            ("package dev.yuri.portfolio;", "dim", "400"),
+            ("public final class ProfilYuri {", "gold", "700"),
+            ('  String nom     = "Yuri Henrique";', "cream", "400"),
+            ('  String poste   = "Développeur Back-end @ Acelera Hub";', "cream", "400"),
+            ('  String diplome = "Systèmes d\'Information · Cesmac";', "cream", "400"),
+            ('  List<String> coeur   = List.of("Java", "REST", "SQL", "Git");', "blue", "400"),
+            ('  List<String> web     = List.of("HTML", "CSS", "JavaScript");', "blue", "400"),
+            ('  List<String> etude   = List.of("Spring Boot", "Docker");', "blue", "400"),
+            ('  List<String> fluxIA  = List.of("Claude", "Codex", "Antigravity");', "olive", "400"),
+            ("  Map<String, String> langues = Map.of(", "gold", "400"),
+            ('    "PT", "Natif", "EN", "B2", "DE", "Pré-A1"', "cream", "400"),
+            ("  );", "gold", "400"),
+            ("  List<String> projetsCles() {", "gold", "700"),
+            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('      "dynamic--island-macbook", "painel-atencao-primaria");', "olive", "400"),
+            ("  }", "gold", "700"),
+            ("  String approche() {", "gold", "700"),
+            ('    return "Des règles réelles en systèmes clairs.";', "cream", "400"),
+            ("  }", "gold", "700"),
+            ("}", "gold", "700"),
+        ],
+        "btn_portfolio": "Portfolio Quadros Web ↗",
+        "btn_linkedin": "LinkedIn ↗",
+        "btn_email": "E-mail pro ↗",
+        "bento_left": "Dépôts Épinglés",
+        "bento_right": "Métriques & Écosystème",
+        "view_code": "voir le code ↗",
+        "stats_rows": lambda n: [
+            ("Dépôts publics", f"{n:02d} publiés"),
+            ("Spécialité", "Java Back-end & SQL"),
+            ("Formation", "Systèmes d'Information · Cesmac"),
+            ("Parcours", "IT + Ops + Back-end"),
+        ],
+        "stack_title": "Répartition Stack & Études",
+        "sync_note": lambda dt: f"↻ Mis à jour via GitHub Actions ({dt})",
+        "ia_title": "Flux avec Agents IA",
+        "ia_l1": "Claude · Codex · Antigravity — appui front-end, design sur",
+        "ia_l2": "FigCraft, animations 60fps et revue de code.",
+        "ia_foot": "Spring Boot & Docker : apprentissage continu",
+        "traj_line": "PARCOURS:  Acelera Hub (Back-end · Actuel)  →  Grupo VTF (Logistique)  →  Fagundes (Fast2mine · 3a 5m)  →  SESI (IT)",
+        "lang_line": "LANGUES:  BR Portugais (Natif)   ·   UK Anglais (B2 / en cours)   ·   DE Allemand (Pré-A1 / en cours)",
+        "footer_title": "Yuri Henrique · Portfolio Quadros Web (PT / EN / DE)",
+        "footer_badge_light": "PORTFOLIO · QUADROS WEB",
+        "footer_badge_dark": "SCEAU SOMBRE · DARK",
+        "fallback_lang": lambda ls: f"Dépôt public développé avec {' · '.join(ls[:2])} sur GitHub.",
+        "fallback_empty": "Projet public disponible dans ce dépôt GitHub.",
+    },
+}
+
 THEMES = {
     "light": {
-        "bg": "#ffffff",
         "card_bg": "#fff9e7",
         "card_stroke": "#142b5b",
         "sand_bg": "#eee7d6",
@@ -56,7 +367,6 @@ THEMES = {
         "shadow": "#cfd4dc",
         "link": "#142b5b",
         "btn_bg": "#f7f2e3",
-        "btn_stroke": "#142b5b",
         "btn_primary_bg": "#142b5b",
         "btn_primary_fg": "#fff9e7",
         "bar_bg": "#142b5b",
@@ -87,7 +397,6 @@ THEMES = {
         "lang_colors": ["#142b5b", "#c49228", "#626521", "#b63e2d", "#3b8744"],
     },
     "dark": {
-        "bg": "#0d1117",
         "card_bg": "#161b22",
         "card_stroke": "#30363d",
         "sand_bg": "#1c2128",
@@ -102,7 +411,6 @@ THEMES = {
         "shadow": "#090c10",
         "link": "#79c0ff",
         "btn_bg": "#21262d",
-        "btn_stroke": "#30363d",
         "btn_primary_bg": "#142b5b",
         "btn_primary_fg": "#fff9e7",
         "bar_bg": "#142b5b",
@@ -139,6 +447,10 @@ FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sa
 FONT_MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
 
 
+def xml_attr(s: str) -> str:
+    return escape(s, {'"': "&quot;", "'": "&apos;"})
+
+
 def api_headers(token: str) -> dict[str, str]:
     headers = {
         "Accept": "application/vnd.github+json",
@@ -172,9 +484,6 @@ def fetch_pinned_graphql(token: str) -> list[dict]:
               primaryLanguage { name }
               languages(first: 4, orderBy: {field: SIZE, direction: DESC}) {
                 nodes { name }
-              }
-              repositoryTopics(first: 4) {
-                nodes { topic { name } }
               }
             }
           }
@@ -216,15 +525,11 @@ def fetch_pinned_graphql(token: str) -> list[dict]:
 
 def fetch_pinned_html_names() -> list[str]:
     try:
-        req = urllib.request.Request(
-            f"https://github.com/{USERNAME}",
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
+        req = urllib.request.Request(f"https://github.com/{USERNAME}", headers={"User-Agent": "Mozilla/5.0"})
         html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
         names = re.findall(r'class="repo"[^>]*>\s*([^<\s]+)\s*<', html)
         if not names:
             names = re.findall(rf'pinned-item-list-item.*?href="/{re.escape(USERNAME)}/([^"]+)"', html, re.S)
-        # Preserve order & deduplicate
         seen, out = set(), []
         for nm in names:
             if nm not in seen:
@@ -237,7 +542,6 @@ def fetch_pinned_html_names() -> list[str]:
 
 
 def fetch_portfolio_meta(repo_name: str, token: str) -> dict:
-    """Optional .portfolio.json in a repo's root overrides summary/stack/badge cleanly without reading README.md."""
     url = f"https://api.github.com/repos/{USERNAME}/{repo_name}/contents/.portfolio.json"
     headers = {**api_headers(token), "Accept": "application/vnd.github.raw+json"}
     req = urllib.request.Request(url, headers=headers)
@@ -249,30 +553,59 @@ def fetch_portfolio_meta(repo_name: str, token: str) -> dict:
         if exc.code != 404:
             print(f"[warn] .portfolio.json check failed for {repo_name}: HTTP {exc.code}")
         return {}
-    except Exception as exc:
-        print(f"[warn] .portfolio.json parse skipped for {repo_name}: {exc}")
+    except Exception:
         return {}
 
 
-def normalize_description(name: str, raw_desc: str | None, langs: list[str]) -> str:
-    desc = re.sub(r"\s+", " ", (raw_desc or "").strip())
-    if desc:
-        return desc
-    fallback = KNOWN_FALLBACK_DESCS.get(name.lower())
-    if fallback:
-        return fallback
-    if langs:
-        return f"Repositório público desenvolvido em {' · '.join(langs[:2])} no GitHub."
-    return "Projeto público disponível neste repositório no GitHub."
+def default_snapshot() -> dict:
+    now_brt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+    return {
+        "public_repos": 11,
+        "total_stars": 1,
+        "pinned": [
+            {
+                "name": "RhSystemCollegeProject",
+                "description": "Full-stack HR & Payroll Management System built with pure Java (HttpServer + TreeMap in-memory CRUD) and a custom Engineering Blueprint UI in HTML5, CSS3, and Vanilla JS.",
+                "url": f"https://github.com/{USERNAME}/RhSystemCollegeProject",
+                "languages": ["HTML", "Java", "JavaScript", "CSS"],
+                "badge": "PINNED",
+                "meta": {},
+            },
+            {
+                "name": "dynamic--island-macbook",
+                "description": "A native macOS island for active agent sessions, file sharing, per-app audio, calendar, and weather.",
+                "url": f"https://github.com/{USERNAME}/dynamic--island-macbook",
+                "languages": ["Swift", "Shell"],
+                "badge": "PINNED",
+                "meta": {},
+            },
+            {
+                "name": "psc-port-yard",
+                "description": "",
+                "url": f"https://github.com/{USERNAME}/psc-port-yard",
+                "languages": ["Java", "JavaScript", "CSS", "HTML"],
+                "badge": "PINNED",
+                "meta": {},
+            },
+        ],
+        "stack": [["HTML/CSS", 45], ["JavaScript", 21], ["Java", 17], ["Swift", 16], ["Shell", 1]],
+        "synced_at": now_brt.strftime("%d/%m/%Y"),
+    }
 
 
 def fetch_github_snapshot() -> dict:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    user = http_get_json(f"https://api.github.com/users/{USERNAME}", token)
-    repos = http_get_json(
-        f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner&sort=pushed",
-        token,
-    )
+    try:
+        user = http_get_json(f"https://api.github.com/users/{USERNAME}", token)
+        repos = http_get_json(
+            f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner&sort=pushed",
+            token,
+        )
+    except Exception as exc:
+        print(f"[warn] GitHub API unavailable locally ({exc}); using cached snapshot.")
+        if SNAPSHOT_FILE.exists():
+            return json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
+        return default_snapshot()
 
     repo_by_name = {}
     repo_langs_map = {}
@@ -292,17 +625,14 @@ def fetch_github_snapshot() -> dict:
         except Exception:
             lmap = {r["language"]: 10000} if r.get("language") else {}
         repo_langs_map[rname] = lmap
-        # Cap each repo at 300 KB so large static HTML study dumps don't erase Java/Swift/SQL code
         tot_r = sum(lmap.values()) or 1
         scale = min(1.0, 300_000.0 / tot_r)
         for lang, bcount in lmap.items():
             weighted_langs[lang] = weighted_langs.get(lang, 0.0) + bcount * scale
 
-    # Merge HTML + CSS cleanly into HTML/CSS if both exist
     if "HTML" in weighted_langs and "CSS" in weighted_langs:
         weighted_langs["HTML/CSS"] = weighted_langs.pop("HTML") + weighted_langs.pop("CSS")
 
-    # Top 5 languages summing cleanly to 100%
     sorted_langs = sorted(weighted_langs.items(), key=lambda kv: -kv[1])[:5]
     tot_top = sum(v for _, v in sorted_langs) or 1.0
     raw_pcts = [(k, v / tot_top * 100.0) for k, v in sorted_langs]
@@ -310,13 +640,11 @@ def fetch_github_snapshot() -> dict:
     if int_pcts:
         diff = 100 - sum(int_pcts)
         int_pcts[0] = max(1, int_pcts[0] + diff)
-    stack_dist = [(raw_pcts[i][0], int_pcts[i]) for i in range(len(raw_pcts))]
+    stack_dist = [[raw_pcts[i][0], int_pcts[i]] for i in range(len(raw_pcts))]
 
-    # Resolve 3 Pinned Repos (GraphQL -> HTML pinned -> Recent public repos)
     pinned = fetch_pinned_graphql(token)
     if not pinned:
-        html_names = fetch_pinned_html_names()
-        for nm in html_names:
+        for nm in fetch_pinned_html_names():
             r = repo_by_name.get(nm)
             if not r:
                 continue
@@ -333,7 +661,6 @@ def fetch_github_snapshot() -> dict:
                 "badge": "PINNED",
             })
 
-    # Fill up to 3 if user has fewer than 3 pinned repos
     seen_names = {p["name"] for p in pinned}
     for r in repos:
         if len(pinned) >= 3:
@@ -356,29 +683,48 @@ def fetch_github_snapshot() -> dict:
 
     for p in pinned:
         meta = fetch_portfolio_meta(p["name"], token)
-        custom_desc = meta.get("resumo") or meta.get("description")
+        p["meta"] = meta
         custom_stack = meta.get("stack") or meta.get("languages")
         custom_badge = meta.get("badge") or meta.get("tag")
         if isinstance(custom_stack, list) and custom_stack:
             p["languages"] = [str(s).strip() for s in custom_stack if str(s).strip()][:4]
         if isinstance(custom_badge, str) and custom_badge.strip():
             p["badge"] = custom_badge.strip().upper()[:10]
-        p["description"] = normalize_description(
-            p["name"],
-            custom_desc if isinstance(custom_desc, str) and custom_desc.strip() else p.get("description"),
-            p.get("languages", []),
-        )
         if not p["languages"]:
             p["languages"] = ["GitHub"]
 
     now_brt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
-    return {
+    snap = {
         "public_repos": int(user.get("public_repos") or len(repo_by_name)),
         "total_stars": total_stars,
         "pinned": pinned[:3],
         "stack": stack_dist,
         "synced_at": now_brt.strftime("%d/%m/%Y"),
     }
+    SNAPSHOT_FILE.write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
+    return snap
+
+
+def resolve_repo_description(repo: dict, lang: str) -> str:
+    meta = repo.get("meta") or {}
+    # Check language-specific key in .portfolio.json first (resumo_en, resumo_de, resumo_fr, resumo_pt)
+    for k in (f"resumo_{lang}", f"description_{lang}", "resumo" if lang == "pt" else "description", "resumo", "description"):
+        val = meta.get(k)
+        if isinstance(val, str) and val.strip():
+            return re.sub(r"\s+", " ", val.strip())
+    # Clean localized known fallback when available (keeps DE/FR/PT/EN natural!)
+    known = KNOWN_FALLBACK_DESCS.get(repo["name"].lower())
+    if known and lang in known:
+        # If English and GitHub already has an English description, prefer live GitHub description unless empty
+        if lang == "en" and repo.get("description"):
+            return re.sub(r"\s+", " ", repo["description"].strip())
+        return known[lang]
+    raw = re.sub(r"\s+", " ", (repo.get("description") or "").strip())
+    if raw:
+        return raw
+    loc = LOCALE[lang]
+    langs = repo.get("languages") or []
+    return loc["fallback_lang"](langs) if langs else loc["fallback_empty"]
 
 
 def wrap_lines(text: str, width: int, max_lines: int) -> list[str]:
@@ -411,10 +757,6 @@ def sinete_svg_group(x: float, y: float, size: float, dark: bool, brush_d: str) 
     )
 
 
-def xml_attr(s: str) -> str:
-    return escape(s, {'"': "&quot;", "'": "&apos;"})
-
-
 def svg_wrap(w: int, h: int, body: str, label: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
@@ -424,94 +766,73 @@ def svg_wrap(w: int, h: int, body: str, label: str) -> str:
     )
 
 
-def render_hero(theme_name: str, brush_d: str) -> str:
+def render_lang_nav_pill(theme_name: str, label: str, active: bool, is_last: bool) -> str:
     t = THEMES[theme_name]
+    W, H = 224, 34
+    bw = W - (0 if is_last else 8)
+    bg = t["btn_primary_bg"] if active else t["card_bg"]
+    fg = t["code_gold"] if active else t["muted"]
+    stroke = t["code_gold"] if active else t["card_stroke"]
+    parts = [
+        f'<rect width="{W}" height="{H}" fill="none"/>',
+        f'<rect x="2" y="4" width="{bw-2}" height="24" rx="3" fill="{t["shadow"]}"/>',
+        f'<rect x="0" y="2" width="{bw-2}" height="24" rx="3" fill="{bg}" stroke="{stroke}" stroke-width="1.15"/>',
+        f'<text x="{(bw-2)/2:.1f}" y="17.8" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{fg}">{escape(label)}</text>',
+    ]
+    return svg_wrap(W, H, "\n".join(parts), label)
+
+
+def render_hero(lang: str, theme_name: str, brush_d: str) -> str:
+    t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 896, 396
     parts = [f'<rect width="{W}" height="{H}" fill="none"/>']
 
-    # Left Card: Profile + Destaques Rápidos (x=0, w=388, h=388)
     lw, ch = 388, 388
     parts.append(f'<rect x="4" y="4" width="{lw}" height="{ch}" rx="4" fill="{t["shadow"]}"/>')
     parts.append(f'<rect x="0" y="0" width="{lw}" height="{ch}" rx="4" fill="{t["card_bg"]}" stroke="{t["card_stroke"]}" stroke-width="1.3"/>')
     parts.append(sinete_svg_group(20, 20, 62, t["sinete_dark"], brush_d))
     parts.append(f'<text x="94" y="47" font-family="{FONT_SERIF}" font-size="27" font-weight="700" fill="{t["ink"]}">Yuri Henrique</text>')
-    parts.append(f'<text x="94" y="66" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["olive_ink"]}">Desenvolvedor Back-end</text>')
-    parts.append(f'<text x="94" y="81" font-family="{FONT_MONO}" font-size="10" fill="{t["muted"]}">@ Acelera Hub · Java &amp; SQL</text>')
+    parts.append(f'<text x="94" y="66" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["olive_ink"]}">{escape(loc["role"])}</text>')
+    parts.append(f'<text x="94" y="81" font-family="{FONT_MONO}" font-size="10" fill="{t["muted"]}">{escape(loc["subrole"])}</text>')
     parts.append(f'<line x1="20" y1="98" x2="{lw-20}" y2="98" stroke="{t["line"]}" stroke-width="1"/>')
 
-    bio_lines = [
-        "Estudante de Sistemas de Informação (Cesmac).",
-        "Uno vivência real em análise operacional e logística",
-        "com engenharia back-end limpa, previsível e",
-        "confiável em Java e SQL.",
-    ]
     by = 120
-    for bl in bio_lines:
+    for bl in loc["bio"]:
         parts.append(f'<text x="20" y="{by}" font-family="{FONT_SANS}" font-size="13.2" fill="{t["ink"]}">{escape(bl)}</text>')
         by += 19
 
-    # Destaques Rápidos box
     dx, dy, dw, dh = 20, 204, lw - 40, 164
     parts.append(f'<rect x="{dx}" y="{dy}" width="{dw}" height="{dh}" rx="3" fill="{t["sand_bg"]}" stroke="{t["sand_stroke"]}" stroke-width="1"/>')
-    parts.append(f'<text x="{dx+14}" y="{dy+22}" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{t["olive_ink"]}" letter-spacing="0.4">DESTAQUES RÁPIDOS</text>')
-    facts = [
-        ("Local", "Maceió/AL · Remoto", True),
-        ("Formação", "Sistemas de Informação · Cesmac", False),
-        ("Idiomas", "PT Nativo · EN B2 · DE Pré-A1", False),
-        ("Foco", "Java · APIs REST · SQL · Git", False),
-    ]
+    parts.append(f'<text x="{dx+14}" y="{dy+22}" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{t["olive_ink"]}" letter-spacing="0.4">{escape(loc["highlights_title"])}</text>')
     fy = dy + 48
-    for idx, (fk, fv, bold_val) in enumerate(facts):
+    for idx, (fk, fv, bold_val) in enumerate(loc["facts"]):
         if idx > 0:
             parts.append(f'<line x1="{dx+14}" y1="{fy-19}" x2="{dx+dw-14}" y2="{fy-19}" stroke="{t["line"]}" stroke-width="1"/>')
-        parts.append(f'<text x="{dx+14}" y="{fy}" font-family="{FONT_MONO}" font-size="10.5" fill="{t["muted"]}">{escape(fk)}</text>')
+        parts.append(f'<text x="{dx+14}" y="{fy}" font-family="{FONT_MONO}" font-size="10.2" fill="{t["muted"]}">{escape(fk)}</text>')
         fw_attr = "700" if bold_val else "400"
-        fcol = t["ink"] if bold_val else t["ink"]
-        parts.append(f'<text x="{dx+88}" y="{fy}" font-family="{FONT_SANS}" font-size="12" font-weight="{fw_attr}" fill="{fcol}">{escape(fv)}</text>')
+        parts.append(f'<text x="{dx+92}" y="{fy}" font-family="{FONT_SANS}" font-size="11.8" font-weight="{fw_attr}" fill="{t["ink"]}">{escape(fv)}</text>')
         fy += 32
 
-    # Right Card: PerfilYuri.java (x=404, w=488, h=388)
     rx, rw = 404, 488
     parts.append(f'<rect x="{rx+4}" y="4" width="{rw}" height="{ch}" rx="4" fill="{t["shadow"]}"/>')
     parts.append(f'<rect x="{rx}" y="0" width="{rw}" height="{ch}" rx="4" fill="{t["code_bg"]}" stroke="{t["code_stroke"]}" stroke-width="1.3"/>')
     parts.append(f'<rect x="{rx}" y="0" width="{rw}" height="32" rx="4" fill="{t["code_bar"]}"/>')
     parts.append(f'<rect x="{rx}" y="24" width="{rw}" height="8" fill="{t["code_bar"]}"/>')
-    # Traffic light dots
     for di, dcol in enumerate(["#d77a2a", "#e5be57", "#6fb86e"]):
         parts.append(f'<circle cx="{rx+18+di*12}" cy="16" r="3.6" fill="{dcol}"/>')
-    parts.append(f'<text x="{rx+58}" y="20" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["code_gold"]}">PerfilYuri.java</text>')
+    parts.append(f'<text x="{rx+58}" y="20" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["code_gold"]}">{escape(loc["code_file"])}</text>')
     parts.append(f'<rect x="{rx+rw-112}" y="7" width="98" height="18" rx="2" fill="none" stroke="{t["code_gold"]}" stroke-width="1"/>')
     parts.append(f'<text x="{rx+rw-63}" y="19.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t["code_gold"]}">JDK 21 · JAVA</text>')
 
-    code_lines = [
-        ("package dev.yuri.portfolio;", t["code_dim"], "400"),
-        ("public final class PerfilYuri {", t["code_gold"], "700"),
-        ('  String nome     = "Yuri Henrique";', t["code_cream"], "400"),
-        ('  String cargo    = "Desenvolvedor Back-end @ Acelera Hub";', t["code_cream"], "400"),
-        ('  String formacao = "Sistemas de Informação · Cesmac";', t["code_cream"], "400"),
-        ('  List<String> core     = List.of("Java", "REST", "SQL", "Git");', t["code_blue"], "400"),
-        ('  List<String> web      = List.of("HTML", "CSS", "JavaScript");', t["code_blue"], "400"),
-        ('  List<String> emEstudo = List.of("Spring Boot", "Docker");', t["code_blue"], "400"),
-        ('  List<String> fluxoIA  = List.of("Claude", "Codex", "Antigravity");', t["code_olive"], "400"),
-        ("  Map<String, String> idiomas = Map.of(", t["code_gold"], "400"),
-        ('    "PT", "Nativo", "EN", "B2", "DE", "Pré-A1"', t["code_cream"], "400"),
-        ("  );", t["code_gold"], "400"),
-        ("  List<String> projetosDestaque() {", t["code_gold"], "700"),
-        ('    return List.of("psc-port-yard",', t["code_olive"], "400"),
-        ('      "dynamic--island-macbook", "painel-atencao-primaria");', t["code_olive"], "400"),
-        ("  }", t["code_gold"], "700"),
-        ("  String filosofia() {", t["code_gold"], "700"),
-        ('    return "Regras reais em sistemas claros.";', t["code_cream"], "400"),
-        ("  }", t["code_gold"], "700"),
-        ("}", t["code_gold"], "700"),
-    ]
+    cmap = {"dim": t["code_dim"], "gold": t["code_gold"], "cream": t["code_cream"], "blue": t["code_blue"], "olive": t["code_olive"]}
     cy = 52.0
-    for idx, (line, col, weight) in enumerate(code_lines, start=1):
+    for idx, (line, ckey, weight) in enumerate(loc["code_lines"], start=1):
         parts.append(f'<text x="{rx+14}" y="{cy:.1f}" font-family="{FONT_MONO}" font-size="9.6" fill="{t["code_num"]}">{idx:02d}</text>')
-        parts.append(f'<text x="{rx+34}" y="{cy:.1f}" font-family="{FONT_MONO}" font-size="9.8" font-weight="{weight}" xml:space="preserve" fill="{col}">{escape(line)}</text>')
+        parts.append(f'<text x="{rx+34}" y="{cy:.1f}" font-family="{FONT_MONO}" font-size="9.8" font-weight="{weight}" xml:space="preserve" fill="{cmap[ckey]}">{escape(line)}</text>')
         cy += 17.0
 
-    return svg_wrap(W, H, "\n".join(parts), "Yuri Henrique — Perfil Back-end & PerfilYuri.java")
+    return svg_wrap(W, H, "\n".join(parts), f"Yuri Henrique — {loc['role']} & {loc['code_file']}")
 
 
 def render_action_button(theme_name: str, w: int, label: str, primary: bool, pad_right: int = 8) -> str:
@@ -530,56 +851,55 @@ def render_action_button(theme_name: str, w: int, label: str, primary: bool, pad
     return svg_wrap(w, H, "\n".join(parts), label)
 
 
-def render_bento_header(theme_name: str) -> str:
+def render_bento_header(lang: str, theme_name: str) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 896, 36
+    col = t["ink"] if theme_name == "dark" else t["navy"]
     parts = [
         f'<rect width="{W}" height="{H}" fill="none"/>',
-        f'<text x="0" y="26" font-family="{FONT_SERIF}" font-size="19" font-weight="700" fill="{t["ink"] if theme_name == "dark" else t["navy"]}">Repositórios &amp; Projetos Pinados</text>',
-        f'<text x="454" y="26" font-family="{FONT_SERIF}" font-size="19" font-weight="700" fill="{t["ink"] if theme_name == "dark" else t["navy"]}">Métricas &amp; Ecossistema</text>',
+        f'<text x="0" y="26" font-family="{FONT_SERIF}" font-size="19" font-weight="700" fill="{col}">{escape(loc["bento_left"])}</text>',
+        f'<text x="454" y="26" font-family="{FONT_SERIF}" font-size="19" font-weight="700" fill="{col}">{escape(loc["bento_right"])}</text>',
     ]
-    return svg_wrap(W, H, "\n".join(parts), "Repositórios Pinados e Métricas")
+    return svg_wrap(W, H, "\n".join(parts), f"{loc['bento_left']} | {loc['bento_right']}")
 
 
-def render_pinned_card(theme_name: str, repo: dict, h: int) -> str:
+def render_pinned_card(lang: str, theme_name: str, repo: dict, h: int) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 452, h
     cw, ch = 436, h - 10
+    desc = resolve_repo_description(repo, lang)
     parts = [
         f'<rect width="{W}" height="{H}" fill="none"/>',
         f'<rect x="3" y="3" width="{cw}" height="{ch}" rx="4" fill="{t["shadow"]}"/>',
         f'<rect x="0" y="0" width="{cw}" height="{ch}" rx="4" fill="{t["card_bg"]}" stroke="{t["card_stroke"]}" stroke-width="1.2"/>',
     ]
-    # Repo title + badge
-    title = repo["name"]
-    if len(title) > 28:
-        title = title[:27] + "…"
+    title = repo["name"] if len(repo["name"]) <= 28 else repo["name"][:27] + "…"
     parts.append(f'<text x="16" y="25" font-family="{FONT_MONO}" font-size="13" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">▸ {escape(title)}</text>')
     badge_txt = repo.get("badge", "PINNED")
     bw = 66
     parts.append(f'<rect x="{cw - bw - 14}" y="11" width="{bw}" height="19" rx="2" fill="{t["badge_bg"]}" stroke="{t["badge_stroke"]}" stroke-width="1"/>')
     parts.append(f'<text x="{cw - bw/2 - 14:.1f}" y="24" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.2" font-weight="700" fill="{t["badge_fg"]}">{escape(badge_txt)}</text>')
 
-    # Wrapped 2-line description
-    dlines = wrap_lines(repo["description"], width=58, max_lines=2)
     dy = 48
-    for dl in dlines:
+    for dl in wrap_lines(desc, width=58, max_lines=2):
         parts.append(f'<text x="16" y="{dy}" font-family="{FONT_SANS}" font-size="12.5" fill="{t["ink"]}">{escape(dl)}</text>')
         dy += 18
 
-    # Divider + bottom stack & CTA
     bot_y = ch - 14
     parts.append(f'<line x1="16" y1="{bot_y-16}" x2="{cw-16}" y2="{bot_y-16}" stroke="{t["line"]}" stroke-width="1"/>')
     stack_str = " · ".join(repo.get("languages", ["GitHub"])[:4])
-    if len(stack_str) > 38:
-        stack_str = stack_str[:37] + "…"
+    if len(stack_str) > 36:
+        stack_str = stack_str[:35] + "…"
     parts.append(f'<text x="16" y="{bot_y}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["olive_ink"]}">{escape(stack_str)}</text>')
-    parts.append(f'<text x="{cw-16}" y="{bot_y}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["link"]}">ver código ↗</text>')
-    return svg_wrap(W, H, "\n".join(parts), f"{repo['name']} — {repo['description']}")
+    parts.append(f'<text x="{cw-16}" y="{bot_y}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["link"]}">{escape(loc["view_code"])}</text>')
+    return svg_wrap(W, H, "\n".join(parts), f"{repo['name']} — {desc}")
 
 
-def render_stats_card(theme_name: str, snap: dict) -> str:
+def render_stats_card(lang: str, theme_name: str, snap: dict) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 444, 134
     cw, ch = 440, 124
     parts = [
@@ -591,33 +911,28 @@ def render_stats_card(theme_name: str, snap: dict) -> str:
         f'<text x="16" y="18" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{t["bar_fg"]}">github-stats · quadros web ({theme_name})</text>',
         f'<text x="{cw-14}" y="18" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t["code_gold"]}">AUTO-SYNC</text>',
     ]
-    rows = [
-        ("Repositórios públicos", f'{snap["public_repos"]:02d} publicados'),
-        ("Foco principal", "Java Back-end & SQL"),
-        ("Formação", "Sistemas de Informação · Cesmac"),
-        ("Experiência", "TI + Ops + Back-end"),
-    ]
     ry = 48
-    for k, v in rows:
+    for k, v in loc["stats_rows"](snap["public_repos"]):
         parts.append(f'<text x="16" y="{ry}" font-family="{FONT_SANS}" font-size="12" fill="{t["muted"]}">{escape(k)}</text>')
-        parts.append(f'<text x="182" y="{ry}" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">{escape(v)}</text>')
+        parts.append(f'<text x="180" y="{ry}" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">{escape(v)}</text>')
         ry += 21
-    return svg_wrap(W, H, "\n".join(parts), f"GitHub Stats — {snap['public_repos']} repositórios públicos")
+    return svg_wrap(W, H, "\n".join(parts), f"GitHub Stats — {snap['public_repos']}")
 
 
-def render_stack_card(theme_name: str, snap: dict) -> str:
+def render_stack_card(lang: str, theme_name: str, snap: dict) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 444, 142
     cw, ch = 440, 132
     parts = [
         f'<rect width="{W}" height="{H}" fill="none"/>',
         f'<rect x="5" y="3" width="{cw-2}" height="{ch}" rx="4" fill="{t["shadow"]}"/>',
         f'<rect x="2" y="0" width="{cw-2}" height="{ch}" rx="4" fill="{t["sand_bg"]}" stroke="{t["sand_stroke"]}" stroke-width="1.2"/>',
-        f'<text x="16" y="23" font-family="{FONT_SERIF}" font-size="14.5" font-weight="700" fill="{t["ink"] if theme_name == "dark" else t["navy"]}">Distribuição de Stack &amp; Estudo</text>',
+        f'<text x="16" y="23" font-family="{FONT_SERIF}" font-size="14.2" font-weight="700" fill="{t["ink"] if theme_name == "dark" else t["navy"]}">{escape(loc["stack_title"])}</text>',
         f'<rect x="{cw-148}" y="9" width="134" height="19" rx="2" fill="{t["sync_bg"]}" stroke="{t["sync_stroke"]}" stroke-width="1"/>',
         f'<text x="{cw-81}" y="22" text-anchor="middle" font-family="{FONT_MONO}" font-size="8.6" font-weight="700" fill="{t["sync_fg"]}">AUTO-SYNC · GITHUB API</text>',
     ]
-    stack = snap["stack"] or [("Java", 40), ("SQL", 25), ("HTML/CSS", 20), ("JavaScript", 15)]
+    stack = snap["stack"] or [["Java", 40], ["SQL", 25], ["HTML/CSS", 20], ["JavaScript", 15]]
     bar_w = cw - 34
     bx = 16.0
     colors = t["lang_colors"]
@@ -630,98 +945,115 @@ def render_stack_card(theme_name: str, snap: dict) -> str:
         parts.append(f'<rect x="{bx:.1f}" y="36" width="{seg_w:.1f}" height="12" rx="2" fill="{colors[i % len(colors)]}"/>')
         bx += seg_w + gap
 
-    # Legend (up to 5 items across 2 clean rows)
     for i, (lname, pct) in enumerate(stack[:5]):
-        col = i % 3
-        row = i // 3
-        lx = 16 + col * 136
-        ly = 66 + row * 21
+        lx = 16 + (i % 3) * 136
+        ly = 66 + (i // 3) * 21
         parts.append(f'<rect x="{lx}" y="{ly-8}" width="9" height="9" rx="2" fill="{colors[i % len(colors)]}"/>')
         parts.append(f'<text x="{lx+14}" y="{ly}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["ink"]}">{escape(lname)} {pct}%</text>')
 
     parts.append(f'<line x1="16" y1="102" x2="{cw-16}" y2="102" stroke="{t["line"]}" stroke-width="1"/>')
-    parts.append(f'<text x="16" y="119" font-family="{FONT_MONO}" font-size="9.5" fill="{t["muted"]}">↻ Atualizado via GitHub Actions ({snap["synced_at"]})</text>')
-    return svg_wrap(W, H, "\n".join(parts), "Distribuição real de linguagens sincronizada via GitHub API")
+    parts.append(f'<text x="16" y="119" font-family="{FONT_MONO}" font-size="9.5" fill="{t["muted"]}">{escape(loc["sync_note"](snap["synced_at"]))}</text>')
+    return svg_wrap(W, H, "\n".join(parts), loc["stack_title"])
 
 
-def render_ia_card(theme_name: str) -> str:
+def render_ia_card(lang: str, theme_name: str) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 444, 118
     cw, ch = 440, 108
     parts = [
         f'<rect width="{W}" height="{H}" fill="none"/>',
         f'<rect x="5" y="3" width="{cw-2}" height="{ch}" rx="4" fill="{t["shadow"]}"/>',
         f'<rect x="2" y="0" width="{cw-2}" height="{ch}" rx="4" fill="{t["olive_bg"]}" stroke="{t["olive_stroke"]}" stroke-width="1.2"/>',
-        f'<text x="16" y="24" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["olive_ink"]}">Fluxo com Agentes de IA</text>',
-        f'<text x="16" y="45" font-family="{FONT_SANS}" font-size="12.2" fill="{t["ink"]}">Claude · Codex · Antigravity — apoio em front-end, design no</text>',
-        f'<text x="16" y="62" font-family="{FONT_SANS}" font-size="12.2" fill="{t["ink"]}">FigCraft, animações 60fps e revisão de código.</text>',
+        f'<text x="16" y="24" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="{t["olive_ink"]}">{escape(loc["ia_title"])}</text>',
+        f'<text x="16" y="45" font-family="{FONT_SANS}" font-size="12.2" fill="{t["ink"]}">{escape(loc["ia_l1"])}</text>',
+        f'<text x="16" y="62" font-family="{FONT_SANS}" font-size="12.2" fill="{t["ink"]}">{escape(loc["ia_l2"])}</text>',
         f'<line x1="16" y1="75" x2="{cw-16}" y2="75" stroke="{t["olive_stroke"]}" stroke-opacity="0.35" stroke-width="1"/>',
-        f'<text x="16" y="93" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">Spring Boot &amp; Docker: em trilha contínua</text>',
+        f'<text x="16" y="93" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">{escape(loc["ia_foot"])}</text>',
     ]
-    return svg_wrap(W, H, "\n".join(parts), "Fluxo com Agentes de IA — Claude, Codex e Antigravity")
+    return svg_wrap(W, H, "\n".join(parts), loc["ia_title"])
 
 
-def render_trajectory_strip(theme_name: str) -> str:
+def render_trajectory_strip(lang: str, theme_name: str) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 896, 86
     cw, ch = 892, 78
     parts = [
         f'<rect width="{W}" height="{H}" fill="none"/>',
         f'<rect x="3" y="3" width="{cw}" height="{ch}" rx="4" fill="{t["shadow"]}"/>',
         f'<rect x="0" y="0" width="{cw}" height="{ch}" rx="4" fill="{t["card_bg"]}" stroke="{t["card_stroke"]}" stroke-width="1.2"/>',
-        f'<text x="18" y="26" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">TRAJETÓRIA:  Acelera Hub (Back-end · Atual)  →  Grupo VTF (Logística)  →  Fagundes (Fast2mine · 3a 5m)  →  SESI (TI)</text>',
+        f'<text x="18" y="26" font-family="{FONT_MONO}" font-size="10.4" font-weight="700" fill="{t["code_gold"] if theme_name == "dark" else t["navy"]}">{escape(loc["traj_line"])}</text>',
         f'<line x1="18" y1="40" x2="{cw-18}" y2="40" stroke="{t["line"]}" stroke-width="1"/>',
-        f'<text x="18" y="60" font-family="{FONT_MONO}" font-size="11" fill="{t["ink"]}">IDIOMAS:  BR Português (Nativo)   ·   UK Inglês (B2 / aprendendo)   ·   DE Alemão (Pré-A1 / aprendendo)</text>',
+        f'<text x="18" y="60" font-family="{FONT_MONO}" font-size="10.6" fill="{t["ink"]}">{escape(loc["lang_line"])}</text>',
     ]
-    return svg_wrap(W, H, "\n".join(parts), "Trajetória profissional e idiomas")
+    return svg_wrap(W, H, "\n".join(parts), "Career & Languages")
 
 
-def render_footer(theme_name: str, brush_d: str) -> str:
+def render_footer(lang: str, theme_name: str, brush_d: str) -> str:
     t = THEMES[theme_name]
+    loc = LOCALE[lang]
     W, H = 896, 66
     cw, ch = 892, 60
-    badge_lbl = "SINETE ESCURO · DARK" if theme_name == "dark" else "PORTFÓLIO · QUADROS WEB"
+    badge_lbl = loc["footer_badge_dark"] if theme_name == "dark" else loc["footer_badge_light"]
     parts = [
         f'<rect width="{W}" height="{H}" fill="none"/>',
         f'<rect x="3" y="3" width="{cw}" height="{ch}" rx="4" fill="{t["shadow"]}"/>',
         f'<rect x="0" y="0" width="{cw}" height="{ch}" rx="4" fill="{t["footer_bg"]}" stroke="{t["footer_stroke"]}" stroke-width="1.3"/>',
         sinete_svg_group(16, 9, 42, True, brush_d),
-        f'<text x="72" y="27" font-family="{FONT_SERIF}" font-size="15.5" font-weight="700" fill="{t["footer_fg"]}">Yuri Henrique · Portfólio Quadros Web (PT / EN / DE)</text>',
+        f'<text x="72" y="27" font-family="{FONT_SERIF}" font-size="15.5" font-weight="700" fill="{t["footer_fg"]}">{escape(loc["footer_title"])}</text>',
         f'<text x="72" y="45" font-family="{FONT_MONO}" font-size="10.2" fill="{t["footer_sub"]}">briito-yuri.github.io/brito-yuri  ·  linkedin.com/in/yuri-h-santos  ·  yusakibr.profissional@gmail.com</text>',
-        f'<rect x="{cw-182}" y="18" width="166" height="24" rx="2" fill="{t["footer_badge_bg"]}" stroke="{t["footer_badge_stroke"]}" stroke-width="1"/>',
-        f'<text x="{cw-99}" y="33.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" fill="{t["footer_badge_fg"]}">{badge_lbl}</text>',
+        f'<rect x="{cw-186}" y="18" width="170" height="24" rx="2" fill="{t["footer_badge_bg"]}" stroke="{t["footer_badge_stroke"]}" stroke-width="1"/>',
+        f'<text x="{cw-101}" y="33.5" text-anchor="middle" font-family="{FONT_MONO}" font-size="9.2" font-weight="700" fill="{t["footer_badge_fg"]}">{escape(badge_lbl)}</text>',
     ]
-    return svg_wrap(W, H, "\n".join(parts), "Yuri Henrique — Portfólio Quadros Web")
+    return svg_wrap(W, H, "\n".join(parts), loc["footer_title"])
 
 
-def picture_tag(name: str, alt: str, width: str = "100%") -> str:
-    safe_alt = escape(alt, {'"': "&quot;"})
+def picture_tag(rel_prefix: str, alt: str, width: str = "100%") -> str:
+    safe_alt = xml_attr(alt)
     return (
         f'<picture>'
-        f'<source media="(prefers-color-scheme: dark)" srcset="assets/{name}-dark.svg">'
-        f'<source media="(prefers-color-scheme: light)" srcset="assets/{name}-light.svg">'
-        f'<img src="assets/{name}-light.svg" width="{width}" align="top" alt="{safe_alt}">'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{rel_prefix}-dark.svg">'
+        f'<source media="(prefers-color-scheme: light)" srcset="{rel_prefix}-light.svg">'
+        f'<img src="{rel_prefix}-light.svg" width="{width}" align="top" alt="{safe_alt}">'
         f'</picture>'
     )
 
 
-def build_readme(snap: dict) -> str:
+def build_readme_for_lang(lang: str, snap: dict) -> str:
+    loc = LOCALE[lang]
     p1, p2, p3 = snap["pinned"][0], snap["pinned"][1], snap["pinned"][2]
-    alt1 = f'{p1["name"]} — {p1["description"]}'
-    alt2 = f'{p2["name"]} — {p2["description"]}'
-    alt3 = f'{p3["name"]} — {p3["description"]}'
-    alt_stats = f'GitHub Stats — {snap["public_repos"]} repositórios públicos'
+    d1 = resolve_repo_description(p1, lang)
+    d2 = resolve_repo_description(p2, lang)
+    d3 = resolve_repo_description(p3, lang)
+
+    # Top 4-language clickable bar (EN | PT | DE | FR)
+    nav_parts = []
+    for code in LANG_ORDER:
+        state = "active" if code == lang else "idle"
+        lbl = LOCALE[code]["nav_active"] if code == lang else LOCALE[code]["nav_pill"]
+        nav_parts.append(f'<a href="{README_FILES[code]}">{picture_tag(f"assets/nav/nav-{code}-{state}", lbl, "25%")}</a>')
+    nav_row = f'<div>{"".join(nav_parts)}</div>'
+
+    pfx = f"assets/{lang}"
+    hero_alt = f'Yuri Henrique — {loc["role"]} & {loc["code_file"]}'
+    bento_alt = f'{loc["bento_left"]} | {loc["bento_right"]}'
+    alt_p1 = f'{p1["name"]} — {d1}'
+    alt_p2 = f'{p2["name"]} — {d2}'
+    alt_p3 = f'{p3["name"]} — {d3}'
+    alt_st = f'GitHub Stats — {snap["public_repos"]}'
     lines = [
-        f'<div>{picture_tag("hero", "Yuri Henrique — Desenvolvedor Back-end na Acelera Hub e PerfilYuri.java", "100%")}</div>',
-        f'<div><a href="{PORTFOLIO_URL}">{picture_tag("btn-portfolio", "Abrir Portfólio Quadros Web", "33.3%")}</a><a href="{LINKEDIN_URL}">{picture_tag("btn-linkedin", "LinkedIn de Yuri Henrique", "33.3%")}</a><a href="{EMAIL_URL}">{picture_tag("btn-email", "Enviar e-mail para Yuri Henrique", "33.3%")}</a></div>',
-        f'<div>{picture_tag("bento-header", "Repositórios Pinados e Métricas", "100%")}</div>',
+        nav_row,
+        f'<div>{picture_tag(f"{pfx}/hero", hero_alt, "100%")}</div>',
+        f'<div><a href="{loc["portfolio_url"]}">{picture_tag(f"{pfx}/btn-portfolio", loc["btn_portfolio"], "33.3%")}</a><a href="{LINKEDIN_URL}">{picture_tag(f"{pfx}/btn-linkedin", loc["btn_linkedin"], "33.3%")}</a><a href="{EMAIL_URL}">{picture_tag(f"{pfx}/btn-email", loc["btn_email"], "33.3%")}</a></div>',
+        f'<div>{picture_tag(f"{pfx}/bento-header", bento_alt, "100%")}</div>',
         "<!-- PINNED:START -->",
-        f'<div><a href="{p1["url"]}">{picture_tag("pinned-1", alt1, "50.4%")}</a>{picture_tag("stats", alt_stats, "49.6%")}</div>',
-        f'<div><a href="{p2["url"]}">{picture_tag("pinned-2", alt2, "50.4%")}</a>{picture_tag("stack", "Distribuição de Stack atualizada via GitHub API", "49.6%")}</div>',
-        f'<div><a href="{p3["url"]}">{picture_tag("pinned-3", alt3, "50.4%")}</a>{picture_tag("ia", "Fluxo com Agentes de IA — Claude, Codex e Antigravity", "49.6%")}</div>',
+        f'<div><a href="{p1["url"]}">{picture_tag(f"{pfx}/pinned-1", alt_p1, "50.4%")}</a>{picture_tag(f"{pfx}/stats", alt_st, "49.6%")}</div>',
+        f'<div><a href="{p2["url"]}">{picture_tag(f"{pfx}/pinned-2", alt_p2, "50.4%")}</a>{picture_tag(f"{pfx}/stack", loc["stack_title"], "49.6%")}</div>',
+        f'<div><a href="{p3["url"]}">{picture_tag(f"{pfx}/pinned-3", alt_p3, "50.4%")}</a>{picture_tag(f"{pfx}/ia", loc["ia_title"], "49.6%")}</div>',
         "<!-- PINNED:END -->",
-        f'<div>{picture_tag("trajectory", "Trajetória profissional e idiomas", "100%")}</div>',
-        f'<div><a href="{PORTFOLIO_URL}">{picture_tag("footer", "Yuri Henrique — Portfólio Quadros Web (PT / EN / DE)", "100%")}</a></div>',
+        f'<div>{picture_tag(f"{pfx}/trajectory", "Career & Languages", "100%")}</div>',
+        f'<div><a href="{loc["portfolio_url"]}">{picture_tag(f"{pfx}/footer", loc["footer_title"], "100%")}</a></div>',
         "",
     ]
     return "\n".join(lines)
@@ -729,6 +1061,8 @@ def build_readme(snap: dict) -> str:
 
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    nav_dir = ASSETS_DIR / "nav"
+    nav_dir.mkdir(parents=True, exist_ok=True)
     brush_d = SINETE_PATH_FILE.read_text(encoding="utf-8").strip()
     snap = fetch_github_snapshot()
 
@@ -736,34 +1070,55 @@ def main() -> None:
     print("Pinned repos:", [(p["name"], p["languages"]) for p in snap["pinned"]])
     print("Stack distribution:", snap["stack"])
 
+    # 1. Shared 4-language switcher pills (Light + Dark)
+    for idx, code in enumerate(LANG_ORDER):
+        is_last = idx == len(LANG_ORDER) - 1
+        for mode in ("light", "dark"):
+            (nav_dir / f"nav-{code}-active-{mode}.svg").write_text(
+                render_lang_nav_pill(mode, LOCALE[code]["nav_active"], active=True, is_last=is_last),
+                encoding="utf-8",
+            )
+            (nav_dir / f"nav-{code}-idle-{mode}.svg").write_text(
+                render_lang_nav_pill(mode, LOCALE[code]["nav_pill"], active=False, is_last=is_last),
+                encoding="utf-8",
+            )
+
     p1, p2, p3 = snap["pinned"][0], snap["pinned"][1], snap["pinned"][2]
 
-    for mode in ("light", "dark"):
-        (ASSETS_DIR / f"hero-{mode}.svg").write_text(render_hero(mode, brush_d), encoding="utf-8")
-        (ASSETS_DIR / f"btn-portfolio-{mode}.svg").write_text(
-            render_action_button(mode, 298, "Portfólio Quadros Web ↗", primary=True, pad_right=8),
-            encoding="utf-8",
-        )
-        (ASSETS_DIR / f"btn-linkedin-{mode}.svg").write_text(
-            render_action_button(mode, 299, "LinkedIn ↗", primary=False, pad_right=8),
-            encoding="utf-8",
-        )
-        (ASSETS_DIR / f"btn-email-{mode}.svg").write_text(
-            render_action_button(mode, 299, "E-mail profissional ↗", primary=False, pad_right=0),
-            encoding="utf-8",
-        )
-        (ASSETS_DIR / f"bento-header-{mode}.svg").write_text(render_bento_header(mode), encoding="utf-8")
-        (ASSETS_DIR / f"pinned-1-{mode}.svg").write_text(render_pinned_card(mode, p1, 134), encoding="utf-8")
-        (ASSETS_DIR / f"stats-{mode}.svg").write_text(render_stats_card(mode, snap), encoding="utf-8")
-        (ASSETS_DIR / f"pinned-2-{mode}.svg").write_text(render_pinned_card(mode, p2, 142), encoding="utf-8")
-        (ASSETS_DIR / f"stack-{mode}.svg").write_text(render_stack_card(mode, snap), encoding="utf-8")
-        (ASSETS_DIR / f"pinned-3-{mode}.svg").write_text(render_pinned_card(mode, p3, 118), encoding="utf-8")
-        (ASSETS_DIR / f"ia-{mode}.svg").write_text(render_ia_card(mode), encoding="utf-8")
-        (ASSETS_DIR / f"trajectory-{mode}.svg").write_text(render_trajectory_strip(mode), encoding="utf-8")
-        (ASSETS_DIR / f"footer-{mode}.svg").write_text(render_footer(mode, brush_d), encoding="utf-8")
+    # 2. Full Light & Dark SVGs + README for all 4 languages (EN default + PT, DE, FR)
+    total_svgs = 16
+    for lang in LANG_ORDER:
+        loc = LOCALE[lang]
+        ldir = ASSETS_DIR / lang
+        ldir.mkdir(parents=True, exist_ok=True)
+        for mode in ("light", "dark"):
+            (ldir / f"hero-{mode}.svg").write_text(render_hero(lang, mode, brush_d), encoding="utf-8")
+            (ldir / f"btn-portfolio-{mode}.svg").write_text(
+                render_action_button(mode, 298, loc["btn_portfolio"], primary=True, pad_right=8),
+                encoding="utf-8",
+            )
+            (ldir / f"btn-linkedin-{mode}.svg").write_text(
+                render_action_button(mode, 299, loc["btn_linkedin"], primary=False, pad_right=8),
+                encoding="utf-8",
+            )
+            (ldir / f"btn-email-{mode}.svg").write_text(
+                render_action_button(mode, 299, loc["btn_email"], primary=False, pad_right=0),
+                encoding="utf-8",
+            )
+            (ldir / f"bento-header-{mode}.svg").write_text(render_bento_header(lang, mode), encoding="utf-8")
+            (ldir / f"pinned-1-{mode}.svg").write_text(render_pinned_card(lang, mode, p1, 134), encoding="utf-8")
+            (ldir / f"stats-{mode}.svg").write_text(render_stats_card(lang, mode, snap), encoding="utf-8")
+            (ldir / f"pinned-2-{mode}.svg").write_text(render_pinned_card(lang, mode, p2, 142), encoding="utf-8")
+            (ldir / f"stack-{mode}.svg").write_text(render_stack_card(lang, mode, snap), encoding="utf-8")
+            (ldir / f"pinned-3-{mode}.svg").write_text(render_pinned_card(lang, mode, p3, 118), encoding="utf-8")
+            (ldir / f"ia-{mode}.svg").write_text(render_ia_card(lang, mode), encoding="utf-8")
+            (ldir / f"trajectory-{mode}.svg").write_text(render_trajectory_strip(lang, mode), encoding="utf-8")
+            (ldir / f"footer-{mode}.svg").write_text(render_footer(lang, mode, brush_d), encoding="utf-8")
+            total_svgs += 13
 
-    README_PATH.write_text(build_readme(snap), encoding="utf-8")
-    print("Generated 26 Light/Dark SVGs + updated README.md cleanly!")
+        (REPO_ROOT / README_FILES[lang]).write_text(build_readme_for_lang(lang, snap), encoding="utf-8")
+
+    print(f"Generated {total_svgs} Light/Dark SVGs across EN/PT/DE/FR + updated README.md, README.pt.md, README.de.md, README.fr.md!")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,69 @@
+{
+  "public_repos": 8,
+  "total_stars": 0,
+  "pinned": [
+    {
+      "name": "RhSystemCollegeProject",
+      "description": "Full-stack HR & Payroll Management System built with pure Java (HttpServer + TreeMap in-memory CRUD) and a custom Engineering Blueprint (\"Planta Técnica\") UI in HTML5, CSS3, and Vanilla JS.",
+      "url": "https://github.com/briito-yuri/RhSystemCollegeProject",
+      "languages": [
+        "HTML",
+        "Java",
+        "JavaScript",
+        "CSS"
+      ],
+      "stars": 0,
+      "badge": "PINNED",
+      "meta": {}
+    },
+    {
+      "name": "dynamic--island-macbook",
+      "description": "A native macOS island for active agent sessions, file sharing, per-app audio, calendar, and weather.",
+      "url": "https://github.com/briito-yuri/dynamic--island-macbook",
+      "languages": [
+        "Swift",
+        "Shell"
+      ],
+      "stars": 0,
+      "badge": "PINNED",
+      "meta": {}
+    },
+    {
+      "name": "psc-port-yard",
+      "description": "",
+      "url": "https://github.com/briito-yuri/psc-port-yard",
+      "languages": [
+        "Java",
+        "JavaScript",
+        "CSS",
+        "HTML"
+      ],
+      "stars": 0,
+      "badge": "PINNED",
+      "meta": {}
+    }
+  ],
+  "stack": [
+    [
+      "HTML/CSS",
+      55
+    ],
+    [
+      "JavaScript",
+      17
+    ],
+    [
+      "Java",
+      14
+    ],
+    [
+      "Swift",
+      13
+    ],
+    [
+      "Shell",
+      1
+    ]
+  ],
+  "synced_at": "04/12/2026"
+}

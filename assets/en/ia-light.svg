@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="444" height="118" viewBox="0 0 444 118" role="img" aria-label="AI Agent Workflow">
+<title>AI Agent Workflow</title>
+<rect width="444" height="118" fill="none"/>
+<rect x="5" y="3" width="438" height="108" rx="4" fill="#cfd4dc"/>
+<rect x="2" y="0" width="438" height="108" rx="4" fill="#dce4ab" stroke="#626521" stroke-width="1.2"/>
+<text x="16" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" fill="#626521">AI Agent Workflow</text>
+<text x="16" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" fill="#22281e">Claude · Codex · Antigravity — front-end support, FigCraft</text>
+<text x="16" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" fill="#22281e">design prototyping, 60fps animations, and code review.</text>
+<line x1="16" y1="75" x2="424" y2="75" stroke="#626521" stroke-opacity="0.35" stroke-width="1"/>
+<text x="16" y="93" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#142b5b">Spring Boot &amp; Docker: continuous study track</text>
+</svg>

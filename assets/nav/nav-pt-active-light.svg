@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="34" viewBox="0 0 224 34" role="img" aria-label="PT · Ativo">
+<title>PT · Ativo</title>
+<rect width="224" height="34" fill="none"/>
+<rect x="2" y="4" width="214" height="24" rx="3" fill="#cfd4dc"/>
+<rect x="0" y="2" width="214" height="24" rx="3" fill="#142b5b" stroke="#e5be57" stroke-width="1.15"/>
+<text x="107.0" y="17.8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="700" fill="#e5be57">PT · Ativo</text>
+</svg>
