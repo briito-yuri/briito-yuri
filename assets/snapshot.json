@@ -1,6 +1,6 @@
 {
   "public_repos": 9,
-  "total_stars": 0,
+  "total_stars": 1,
   "pinned": [
     {
       "name": "RhSystemCollegeProject",
@@ -29,32 +29,6 @@
       }
     },
     {
-      "name": "dynamic--island-macbook",
-      "description": "A native macOS island for active agent sessions, file sharing, per-app audio, calendar, and weather.",
-      "url": "https://github.com/briito-yuri/dynamic--island-macbook",
-      "languages": [
-        "Swift",
-        "SwiftUI",
-        "AppKit",
-        "Core Audio"
-      ],
-      "stars": 0,
-      "badge": "MACOS",
-      "meta": {
-        "resumo": "Painel nativo no topo do macOS para sessões do Codex e Antigravity, arquivos do Finder, áudio e agenda.",
-        "resumo_en": "Native macOS panel tracking active Codex & Antigravity sessions, Finder drops, audio, and calendar.",
-        "resumo_de": "Natives macOS-Panel für aktive Codex- & Antigravity-Sitzungen, Finder-Dateien, Audio und Kalender.",
-        "resumo_fr": "Panneau natif macOS suivant les sessions Codex & Antigravity, fichiers Finder, audio et calendrier.",
-        "stack": [
-          "Swift",
-          "SwiftUI",
-          "AppKit",
-          "Core Audio"
-        ],
-        "badge": "MACOS"
-      }
-    },
-    {
       "name": "psc-port-yard",
       "description": "",
       "url": "https://github.com/briito-yuri/psc-port-yard",
@@ -79,6 +53,20 @@
         ],
         "badge": "BACK-END"
       }
+    },
+    {
+      "name": "DashBoardRms-JS",
+      "description": "",
+      "url": "https://github.com/briito-yuri/DashBoardRms-JS",
+      "languages": [
+        "JavaScript",
+        "CSS",
+        "HTML",
+        "Shell"
+      ],
+      "stars": 0,
+      "badge": "PINNED",
+      "meta": {}
     }
   ],
   "stack": [
@@ -88,7 +76,7 @@
     ],
     [
       "JavaScript",
-      22
+      23
     ],
     [
       "Java",
@@ -96,12 +84,12 @@
     ],
     [
       "Swift",
-      12
+      11
     ],
     [
       "Shell",
       1
     ]
   ],
-  "synced_at": "04/12/2026"
+  "synced_at": "05/12/2026"
 }
