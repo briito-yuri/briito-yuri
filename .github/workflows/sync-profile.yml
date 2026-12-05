@@ -29,6 +29,7 @@ jobs:
       - name: Generate Light/Dark SVGs and update README
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_STACK_TOKEN: ${{ secrets.PROFILE_STACK_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python3 scripts/sync_github_profile.py
 

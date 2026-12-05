@@ -7,9 +7,9 @@ Generates Light & Dark pure-vector SVGs + clickable <picture> READMEs in 4 langu
   - README.de.md  (Deutsch)
   - README.fr.md  (Français)
 
-Uses GitHub GraphQL + REST via standard GITHUB_TOKEN (zero hardcoded secrets),
-reads optional .portfolio.json from each pinned repo, and caches assets/snapshot.json
-for resilient offline/local previews.
+Uses GITHUB_TOKEN for the public profile and an optional PROFILE_STACK_TOKEN
+to include private repository languages in the aggregate stack chart.
+Caches assets/snapshot.json for offline previews and public-only syncs.
 """
 
 from __future__ import annotations
@@ -20,7 +20,9 @@ import os
 import re
 import textwrap
 import urllib.error
+import urllib.parse
 import urllib.request
+from itertools import count
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -138,7 +140,7 @@ LOCALE = {
             ("Background", "IT + Ops + Back-end"),
         ],
         "stack_title": "Stack & Study Distribution",
-        "sync_note": lambda dt: f"↻ Updated via GitHub Actions ({dt})",
+        "sync_note": lambda dt: f"↻ Stack updated on {dt}",
         "ia_title": "AI Agent Workflow",
         "ia_l1": "Claude · Codex · Antigravity — front-end support, FigCraft",
         "ia_l2": "design prototyping, 60fps animations, and code review.",
@@ -206,7 +208,7 @@ LOCALE = {
             ("Experiência", "TI + Ops + Back-end"),
         ],
         "stack_title": "Distribuição de Stack & Estudo",
-        "sync_note": lambda dt: f"↻ Atualizado via GitHub Actions ({dt})",
+        "sync_note": lambda dt: f"↻ Stack atualizada em {dt}",
         "ia_title": "Fluxo com Agentes de IA",
         "ia_l1": "Claude · Codex · Antigravity — apoio em front-end, design no",
         "ia_l2": "FigCraft, animações 60fps e revisão de código.",
@@ -274,7 +276,7 @@ LOCALE = {
             ("Erfahrung", "IT + Ops + Back-end"),
         ],
         "stack_title": "Stack-Verteilung & Studium",
-        "sync_note": lambda dt: f"↻ Synchronisiert per GitHub Actions ({dt})",
+        "sync_note": lambda dt: f"↻ Stack aktualisiert am {dt}",
         "ia_title": "KI-Agenten-Workflow",
         "ia_l1": "Claude · Codex · Antigravity — Hilfe bei Front-end, FigCraft-",
         "ia_l2": "Design, 60fps-Animationen und Code-Reviews.",
@@ -342,7 +344,7 @@ LOCALE = {
             ("Parcours", "IT + Ops + Back-end"),
         ],
         "stack_title": "Répartition Stack & Études",
-        "sync_note": lambda dt: f"↻ Mis à jour via GitHub Actions ({dt})",
+        "sync_note": lambda dt: f"↻ Stack mise à jour le {dt}",
         "ia_title": "Flux avec Agents IA",
         "ia_l1": "Claude · Codex · Antigravity — appui front-end, design sur",
         "ia_l2": "FigCraft, animations 60fps et revue de code.",
@@ -599,19 +601,93 @@ def default_snapshot() -> dict:
     }
 
 
+def iter_repos(url: str, token: str):
+    for page in count(1):
+        repos = http_get_json(f"{url}&per_page=100&page={page}", token)
+        if not isinstance(repos, list):
+            raise ValueError("Unexpected repository list")
+        yield from repos
+        if len(repos) < 100:
+            return
+
+
+def add_repo_languages(weighted_langs: dict[str, float], languages: dict[str, int]) -> None:
+    total = sum(languages.values())
+    if not total:
+        return
+    scale = min(1.0, 300_000.0 / total)
+    for language, size in languages.items():
+        weighted_langs[language] = weighted_langs.get(language, 0.0) + size * scale
+
+
+def fetch_private_language_totals(token: str) -> dict[str, float]:
+    account = http_get_json("https://api.github.com/user", token)
+    if account["login"].casefold() != USERNAME.casefold():
+        raise ValueError("Stack token belongs to a different account")
+
+    totals: dict[str, float] = {}
+    url = "https://api.github.com/user/repos?visibility=private&affiliation=owner"
+    owner = urllib.parse.quote(USERNAME, safe="")
+    for repo in iter_repos(url, token):
+        if not repo.get("private") or repo.get("fork") or repo["owner"]["login"].casefold() != USERNAME.casefold():
+            continue
+        name = urllib.parse.quote(repo["name"], safe="")
+        languages = http_get_json(f"https://api.github.com/repos/{owner}/{name}/languages", token)
+        add_repo_languages(totals, languages)
+    return totals
+
+
+def stack_distribution(weighted_langs: dict[str, float]) -> list[list]:
+    weighted_langs = weighted_langs.copy()
+    if "HTML" in weighted_langs and "CSS" in weighted_langs:
+        weighted_langs["HTML/CSS"] = weighted_langs.pop("HTML") + weighted_langs.pop("CSS")
+
+    sorted_langs = sorted(weighted_langs.items(), key=lambda kv: -kv[1])[:5]
+    tot_top = sum(v for _, v in sorted_langs) or 1.0
+    raw_pcts = [(k, v / tot_top * 100.0) for k, v in sorted_langs]
+    int_pcts = [max(1, int(round(p))) for _, p in raw_pcts] if raw_pcts else []
+    if int_pcts:
+        diff = 100 - sum(int_pcts)
+        int_pcts[0] = max(1, int_pcts[0] + diff)
+    return [[name, pct] for (name, _), pct in zip(raw_pcts, int_pcts)]
+
+
+def select_stack(public_totals: dict[str, float], cached: dict, stamp: str) -> tuple[list[list], str | None]:
+    token = os.environ.get("PROFILE_STACK_TOKEN", "").strip()
+    if token:
+        try:
+            private_totals = fetch_private_language_totals(token)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            # Exceptions may include a private repository name or URL.
+            print("[warn] Private language totals could not be refreshed.")
+        else:
+            if private_totals:
+                combined = public_totals.copy()
+                for language, size in private_totals.items():
+                    combined[language] = combined.get(language, 0.0) + size
+                return stack_distribution(combined), stamp
+            print("[warn] No private language data was available.")
+
+    if cached.get("private_stack_synced_at") and cached.get("stack"):
+        return cached["stack"], cached["private_stack_synced_at"]
+    return stack_distribution(public_totals), None
+
+
 def fetch_github_snapshot() -> dict:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     try:
+        cached = json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cached = {}
+    if not isinstance(cached, dict):
+        cached = {}
+    try:
         user = http_get_json(f"https://api.github.com/users/{USERNAME}", token)
-        repos = http_get_json(
-            f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner&sort=pushed",
-            token,
-        )
+        url = f"https://api.github.com/users/{USERNAME}/repos?type=owner&sort=pushed"
+        repos = [r for r in iter_repos(url, token) if not r.get("private")]
     except Exception as exc:
         print(f"[warn] GitHub API unavailable locally ({exc}); using cached snapshot.")
-        if SNAPSHOT_FILE.exists():
-            return json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
-        return default_snapshot()
+        return cached or default_snapshot()
 
     repo_by_name = {}
     repo_langs_map = {}
@@ -631,22 +707,7 @@ def fetch_github_snapshot() -> dict:
         except Exception:
             lmap = {r["language"]: 10000} if r.get("language") else {}
         repo_langs_map[rname] = lmap
-        tot_r = sum(lmap.values()) or 1
-        scale = min(1.0, 300_000.0 / tot_r)
-        for lang, bcount in lmap.items():
-            weighted_langs[lang] = weighted_langs.get(lang, 0.0) + bcount * scale
-
-    if "HTML" in weighted_langs and "CSS" in weighted_langs:
-        weighted_langs["HTML/CSS"] = weighted_langs.pop("HTML") + weighted_langs.pop("CSS")
-
-    sorted_langs = sorted(weighted_langs.items(), key=lambda kv: -kv[1])[:5]
-    tot_top = sum(v for _, v in sorted_langs) or 1.0
-    raw_pcts = [(k, v / tot_top * 100.0) for k, v in sorted_langs]
-    int_pcts = [max(1, int(round(p))) for _, p in raw_pcts] if raw_pcts else []
-    if int_pcts:
-        diff = 100 - sum(int_pcts)
-        int_pcts[0] = max(1, int_pcts[0] + diff)
-    stack_dist = [[raw_pcts[i][0], int_pcts[i]] for i in range(len(raw_pcts))]
+        add_repo_languages(weighted_langs, lmap)
 
     pinned = fetch_pinned_graphql(token)
     if not pinned:
@@ -700,13 +761,17 @@ def fetch_github_snapshot() -> dict:
             p["languages"] = ["GitHub"]
 
     now_brt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+    stamp = now_brt.strftime("%d/%m/%Y")
+    stack_dist, private_stack_synced_at = select_stack(weighted_langs, cached, stamp)
     snap = {
         "public_repos": int(user.get("public_repos") or len(repo_by_name)),
         "total_stars": total_stars,
         "pinned": pinned[:3],
         "stack": stack_dist,
-        "synced_at": now_brt.strftime("%d/%m/%Y"),
+        "synced_at": stamp,
     }
+    if private_stack_synced_at:
+        snap["private_stack_synced_at"] = private_stack_synced_at
     SNAPSHOT_FILE.write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
     return snap
 
@@ -958,7 +1023,8 @@ def render_stack_card(lang: str, theme_name: str, snap: dict) -> str:
         parts.append(f'<text x="{lx+14}" y="{ly}" font-family="{FONT_MONO}" font-size="10.2" font-weight="700" fill="{t["ink"]}">{escape(lname)} {pct}%</text>')
 
     parts.append(f'<line x1="16" y1="102" x2="{cw-16}" y2="102" stroke="{t["line"]}" stroke-width="1"/>')
-    parts.append(f'<text x="16" y="119" font-family="{FONT_MONO}" font-size="9.5" fill="{t["muted"]}">{escape(loc["sync_note"](snap["synced_at"]))}</text>')
+    stack_date = snap.get("private_stack_synced_at") or snap["synced_at"]
+    parts.append(f'<text x="16" y="119" font-family="{FONT_MONO}" font-size="9.5" fill="{t["muted"]}">{escape(loc["sync_note"](stack_date))}</text>')
     return svg_wrap(W, H, "\n".join(parts), loc["stack_title"])
 
 

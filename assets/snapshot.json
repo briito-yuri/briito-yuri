@@ -72,24 +72,25 @@
   "stack": [
     [
       "HTML/CSS",
-      53
+      61
     ],
     [
       "JavaScript",
-      23
+      17
     ],
     [
       "Java",
-      12
+      13
     ],
     [
       "Swift",
-      11
+      8
     ],
     [
-      "Shell",
+      "Python",
       1
     ]
   ],
-  "synced_at": "05/12/2026"
+  "synced_at": "05/12/2026",
+  "private_stack_synced_at": "05/12/2026"
 }
