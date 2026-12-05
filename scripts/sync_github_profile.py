@@ -659,14 +659,15 @@ def select_stack(public_totals: dict[str, float], cached: dict, stamp: str) -> t
             private_totals = fetch_private_language_totals(token)
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             # Exceptions may include a private repository name or URL.
-            print("[warn] Private language totals could not be refreshed.")
+            print("[warn] Private language totals could not be refreshed. Using available data.")
         else:
-            if private_totals:
-                combined = public_totals.copy()
-                for language, size in private_totals.items():
-                    combined[language] = combined.get(language, 0.0) + size
-                return stack_distribution(combined), stamp
-            print("[warn] No private language data was available.")
+            combined = public_totals.copy()
+            for language, size in private_totals.items():
+                combined[language] = combined.get(language, 0.0) + size
+            print("Private language totals refreshed.")
+            return stack_distribution(combined), stamp
+    elif os.environ.get("GITHUB_ACTIONS") == "true":
+        print("[warn] Private language credential unavailable. Using available data.")
 
     if cached.get("private_stack_synced_at") and cached.get("stack"):
         return cached["stack"], cached["private_stack_synced_at"]

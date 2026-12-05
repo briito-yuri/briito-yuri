@@ -2,8 +2,8 @@ name: Auto-Sync Profile (Quadros Web)
 
 on:
   schedule:
-    # Runs daily at 06:00 BRT (09:00 UTC)
-    - cron: "0 9 * * *"
+    # Twice an hour, away from the start of the hour.
+    - cron: "7,37 * * * *"
   push:
     branches: ["main"]
     paths:
@@ -14,17 +14,23 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile-sync-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: profile-sync
+      deployment: false
     steps:
       - name: Checkout profile repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          python-version: "3.12"
+          ref: ${{ github.ref }}
 
       - name: Generate Light/Dark SVGs and update README
         env:
