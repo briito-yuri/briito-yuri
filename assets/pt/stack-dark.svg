@@ -6,21 +6,21 @@
 <text x="16" y="23" font-family="Georgia, 'Times New Roman', serif" font-size="14.2" font-weight="700" fill="#e6edf3">Distribuição de Stack &amp; Estudo</text>
 <rect x="292" y="9" width="134" height="19" rx="2" fill="#142b5b" stroke="#e5be57" stroke-width="1"/>
 <text x="359" y="22" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="8.6" font-weight="700" fill="#e5be57">AUTO-SYNC · GITHUB API</text>
-<rect x="16.0" y="36" width="242.8" height="12" rx="2" fill="#58a6ff"/>
-<rect x="260.8" y="36" width="67.7" height="12" rx="2" fill="#e5be57"/>
-<rect x="330.4" y="36" width="51.7" height="12" rx="2" fill="#98c379"/>
-<rect x="384.2" y="36" width="31.8" height="12" rx="2" fill="#f07167"/>
+<rect x="16.0" y="36" width="195.0" height="12" rx="2" fill="#58a6ff"/>
+<rect x="213.0" y="36" width="87.6" height="12" rx="2" fill="#e5be57"/>
+<rect x="302.6" y="36" width="67.7" height="12" rx="2" fill="#98c379"/>
+<rect x="372.2" y="36" width="43.8" height="12" rx="2" fill="#f07167"/>
 <rect x="418.0" y="36" width="8.0" height="12" rx="2" fill="#3fb950"/>
 <rect x="16" y="58" width="9" height="9" rx="2" fill="#58a6ff"/>
-<text x="30" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">HTML/CSS 61%</text>
+<text x="30" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">HTML/CSS 49%</text>
 <rect x="152" y="58" width="9" height="9" rx="2" fill="#e5be57"/>
-<text x="166" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">JavaScript 17%</text>
+<text x="166" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">JavaScript 22%</text>
 <rect x="288" y="58" width="9" height="9" rx="2" fill="#98c379"/>
-<text x="302" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">Java 13%</text>
+<text x="302" y="66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">Java 17%</text>
 <rect x="16" y="79" width="9" height="9" rx="2" fill="#f07167"/>
-<text x="30" y="87" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">Swift 8%</text>
+<text x="30" y="87" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">Swift 11%</text>
 <rect x="152" y="79" width="9" height="9" rx="2" fill="#3fb950"/>
-<text x="166" y="87" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">Python 1%</text>
+<text x="166" y="87" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#e6edf3">Shell 1%</text>
 <line x1="16" y1="102" x2="424" y2="102" stroke="#30363d" stroke-width="1"/>
 <text x="16" y="119" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" fill="#8b949e">↻ Stack atualizada em 05/12/2026</text>
 </svg>
