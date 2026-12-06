@@ -82,6 +82,12 @@ KNOWN_FALLBACK_DESCS = {
         "de": "Statisches Gesundheitsfinanzierungs-Dashboard für alle 102 Gemeinden in Alagoas (31 Zeiträume) mit Excel- & A4-PDF-Export.",
         "fr": "Tableau de bord statique de financement de la santé primaire (102 communes d'Alagoas, 31 périodes) avec export Excel et PDF A4.",
     },
+    "fnssystem": {
+        "en": "Local Java 17 + SQLite platform reconciling 452,922 FNS health transfers (2004–2026) with REST API, IBGE map, and A4 PDFs.",
+        "pt": "Plataforma em Java 17 + SQLite reconciliando 452.922 repasses do FNS (2004–2026) com API REST, mapa IBGE e PDFs A4.",
+        "de": "Lokale Java-17- & SQLite-Plattform für 452.922 FNS-Transfers (2004–2026) mit REST-API, IBGE-Karte und A4-PDF-Dossiers.",
+        "fr": "Plateforme locale Java 17 + SQLite réconciliant 452 922 transferts FNS (2004–2026) avec API REST, carte IBGE et PDF A4.",
+    },
 }
 
 LOCALE = {
@@ -119,7 +125,7 @@ LOCALE = {
             ('    "PT", "Native", "EN", "B2", "DE", "Pre-A1"', "cream", "400"),
             ("  );", "gold", "400"),
             ("  List<String> featuredProjects() {", "gold", "700"),
-            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('    return List.of("FNSSystem", "psc-port-yard",', "olive", "400"),
             ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String philosophy() {", "gold", "700"),
@@ -187,7 +193,7 @@ LOCALE = {
             ('    "PT", "Nativo", "EN", "B2", "DE", "Pré-A1"', "cream", "400"),
             ("  );", "gold", "400"),
             ("  List<String> projetosDestaque() {", "gold", "700"),
-            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('    return List.of("FNSSystem", "psc-port-yard",', "olive", "400"),
             ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String filosofia() {", "gold", "700"),
@@ -255,7 +261,7 @@ LOCALE = {
             ('    "PT", "Muttersprache", "EN", "B2", "DE", "Vor-A1"', "cream", "400"),
             ("  );", "gold", "400"),
             ("  List<String> topProjekte() {", "gold", "700"),
-            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('    return List.of("FNSSystem", "psc-port-yard",', "olive", "400"),
             ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String leitsatz() {", "gold", "700"),
@@ -323,7 +329,7 @@ LOCALE = {
             ('    "PT", "Natif", "EN", "B2", "DE", "Pré-A1"', "cream", "400"),
             ("  );", "gold", "400"),
             ("  List<String> projetsCles() {", "gold", "700"),
-            ('    return List.of("psc-port-yard",', "olive", "400"),
+            ('    return List.of("FNSSystem", "psc-port-yard",', "olive", "400"),
             ('      "dynamic--island-macbook", "DashBoardRms-JS");', "olive", "400"),
             ("  }", "gold", "700"),
             ("  String approche() {", "gold", "700"),
