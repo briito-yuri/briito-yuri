@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="452" height="142" viewBox="0 0 452 142" role="img" aria-label="DashBoardRms-JS — Static primary-healthcare funding dashboard for all 102 Alagoas municipalities (31 periods) with Excel &amp; A4 PDF export.">
-<title>DashBoardRms-JS — Static primary-healthcare funding dashboard for all 102 Alagoas municipalities (31 periods) with Excel &amp; A4 PDF export.</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="452" height="142" viewBox="0 0 452 142" role="img" aria-label="DashBoardRms-JS — Static web dashboard turning Brazil&apos;s e-Gestor APS spreadsheets into an interactive Primary Health Care funding tracker for Alagoas&apos;s 102 municipalities, with Excel and A4 PDF exports.">
+<title>DashBoardRms-JS — Static web dashboard turning Brazil's e-Gestor APS spreadsheets into an interactive Primary Health Care funding tracker for Alagoas's 102 municipalities, with Excel and A4 PDF exports.</title>
 <rect width="452" height="142" fill="none"/>
 <rect x="3" y="3" width="436" height="132" rx="4" fill="#cfd4dc"/>
 <rect x="0" y="0" width="436" height="132" rx="4" fill="#fff9e7" stroke="#142b5b" stroke-width="1.2"/>
 <text x="16" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" fill="#142b5b">▸ DashBoardRms-JS</text>
 <rect x="356" y="11" width="66" height="19" rx="2" fill="#dce4ab" stroke="#626521" stroke-width="1"/>
 <text x="389.0" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.2" font-weight="700" fill="#626521">PINNED</text>
-<text x="16" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#22281e">Static primary-healthcare funding dashboard for all 102</text>
-<text x="16" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#22281e">Alagoas municipalities (31 periods) with Excel &amp; A4 PDF…</text>
+<text x="16" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#22281e">Static web dashboard turning Brazil's e-Gestor APS</text>
+<text x="16" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#22281e">spreadsheets into an interactive Primary Health Care…</text>
 <line x1="16" y1="102" x2="420" y2="102" stroke="#d5cebe" stroke-width="1"/>
 <text x="16" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#626521">JavaScript · CSS · HTML · Shell</text>
 <text x="420" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.2" font-weight="700" fill="#142b5b">view code ↗</text>

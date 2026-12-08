@@ -4,7 +4,7 @@
   "pinned": [
     {
       "name": "psc-port-yard",
-      "description": "",
+      "description": "Zero-dependency Java 27 & vanilla JS port yard management system with ship stowage (90% safety rule), AES-256-GCM encrypted .xlsx persistence, live commodity quotes, and SVG maritime view.",
       "url": "https://github.com/briito-yuri/psc-port-yard",
       "languages": [
         "Java",
@@ -30,7 +30,7 @@
     },
     {
       "name": "DashBoardRms-JS",
-      "description": "",
+      "description": "Static web dashboard turning Brazil's e-Gestor APS spreadsheets into an interactive Primary Health Care funding tracker for Alagoas's 102 municipalities, with Excel and A4 PDF exports.",
       "url": "https://github.com/briito-yuri/DashBoardRms-JS",
       "languages": [
         "JavaScript",
@@ -44,7 +44,7 @@
     },
     {
       "name": "FNSSystem",
-      "description": "",
+      "description": "Local-first web app in Java 17 + SQLite to explore 20+ years of Brazil's FNS/SUS public health transfers to Alagoas (102 municipalities + State Fund), with offline IBGE map and A4 PDF reports.",
       "url": "https://github.com/briito-yuri/FNSSystem",
       "languages": [
         "Java 17",
